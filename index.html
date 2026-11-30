@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="TOP MARKET — ekranlar va boshqa foydali mahsulotlar.">
+  <title>TOP MARKET — Raqamli mahsulotlar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <a href="#home" class="logo"><span>TOP</span> MARKET.</a>
+
+  <nav>
+    <a href="#home">Bosh sahifa</a>
+    <a href="#products">Mahsulotlar</a>
+    <a href="#about">Biz haqimizda</a>
+  </nav>
+
+  <div class="header-actions">
+    <button class="cart-btn" id="cartOpen" type="button">
+      Savatcha <span id="cartCount">0</span>
+    </button>
+    <button class="admin-btn" id="adminOpen" type="button">Admin</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="eyebrow">RAQAMLI MAHSULOTLAR MARKAZI</div>
+
+      <h1>
+        Ekranlar va boshqa mahsulotlar.
+        <br><span>Bir joyda.</span>
+      </h1>
+
+      <p>Ekran va boshqa foydali mahsulotlar.</p>
+
+      <a href="#products" class="primary-btn">
+        Mahsulotlarni ko‘rish →
+      </a>
+
+      <div class="hero-stats">
+        <div>
+          <strong id="heroProductCount">0</strong>
+          <small>Mahsulot</small>
+        </div>
+        <div>
+          <strong>24/7</strong>
+          <small>Onlayn katalog</small>
+        </div>
+        <div>
+          <strong>100%</strong>
+          <small>Qulaylik</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="art-card art-back">
+        ✦<small>CREATIVE</small>
+      </div>
+
+      <div class="art-card art-front">
+        <span class="art-icon">✧</span>
+        <b>YOUR NEXT<br>BIG IDEA</b>
+        <small>TOP MARKET COLLECTION</small>
+      </div>
+
+      <div class="floating-tag">DIGITAL MARKETPLACE</div>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="benefits">
+    <div>
+      <span>⚡</span>
+      <b>Tezkor</b>
+      <small>Qulay katalog</small>
+    </div>
+
+    <div>
+      <span>✦</span>
+      <b>Tanlangan</b>
+      <small>Foydali mahsulotlar</small>
+    </div>
+
+    <div>
+      <span>♧</span>
+      <b>Raqamli</b>
+      <small>Raqamli mahsulotlar</small>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="products-section" id="products">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">BIZNING KATALOG</div>
+        <h2>Ommabop mahsulotlar</h2>
+        <p>O‘zingizga kerakli mahsulotni tanlang.</p>
+      </div>
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Mahsulot qidirish..."
+        >
+      </div>
+    </div>
+
+    <div class="categories" id="categories">
+      <button class="category active" data-category="Barchasi" type="button">
+        Barchasi
+      </button>
+
+      <button class="category" data-category="Ekran" type="button">
+        Ekran
+      </button>
+
+      <button class="category" data-category="Boshqa" type="button">
+        Boshqa
+      </button>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+      <p class="form-note">Mahsulotlar yuklanmoqda...</p>
+    </div>
+
+    <div class="empty-state hidden" id="emptyState">
+      <span>⌕</span>
+      <h3>Mahsulot topilmadi</h3>
+      <p>Boshqa nom bilan qidirib ko‘ring.</p>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about-section" id="about">
+    <div class="about-icon">✦</div>
+
+    <div>
+      <div class="eyebrow">TOP MARKET</div>
+      <h2>Raqamli imkoniyatlar bir joyda</h2>
+      <p>
+        Foydali mahsulotlarni topish va ulardan foydalanishni
+        osonlashtiramiz.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#home" class="logo"><span>TOP</span> MARKET.</a>
+  <p>© <span id="year"></span> TOP MARKET.</p>
+  <a href="#home">Yuqoriga ↑</a>
+</footer>
+
+<!-- SAVATCHA -->
+<div class="overlay" id="cartModal">
+  <div class="modal">
+    <button class="close-btn" data-close="cartModal" type="button">×</button>
+
+    <div class="eyebrow">SIZNING TANLOVINGIZ</div>
+    <h2>Savatcha</h2>
+
+    <div id="cartItems"></div>
+
+    <div class="cart-total">
+      <span>Jami:</span>
+      <strong id="cartTotal">0 so‘m</strong>
+    </div>
+
+    <button class="primary-btn full-btn" id="checkoutOpen" type="button">
+      Buyurtma berish →
+    </button>
+  </div>
+</div>
+
+<!-- BUYURTMA -->
+<div class="overlay" id="checkoutModal">
+  <div class="modal">
+    <button class="close-btn" data-close="checkoutModal" type="button">×</button>
+
+    <div class="eyebrow">BUYURTMA</div>
+    <h2>Ma’lumotlaringiz</h2>
+
+    <form id="checkoutForm">
+      <label for="checkoutName">Ismingiz</label>
+      <input
+        id="checkoutName"
+        name="name"
+        required
+        maxlength="60"
+        placeholder="Ismingiz"
+      >
+
+      <label for="checkoutPhone">Telefon raqamingiz</label>
+      <input
+        id="checkoutPhone"
+        name="phone"
+        type="tel"
+        required
+        maxlength="20"
+        placeholder="+998 90 123 45 67"
+      >
+
+      <label for="checkoutNote">Izoh</label>
+      <textarea
+        id="checkoutNote"
+        name="note"
+        maxlength="300"
+        placeholder="Qo‘shimcha ma’lumot..."
+      ></textarea>
+
+      <button class="primary-btn full-btn" type="submit">
+        Buyurtmani yuborish →
+      </button>
+    </form>
+
+    <p class="form-note">
+      Buyurtma Firebase bazasiga yuboriladi.
+      Bu versiyada onlayn to‘lov ulanmagan.
+    </p>
+  </div>
+</div>
+
+<!-- BUYURTMA NATIJASI -->
+<div class="overlay" id="resultModal">
+  <div class="modal">
+    <button class="close-btn" data-close="resultModal" type="button">×</button>
+
+    <div class="success-icon">✓</div>
+    <h2>Buyurtma qabul qilindi!</h2>
+
+    <p id="orderResultText"></p>
+
+    <textarea id="orderSummary" readonly></textarea>
+
+    <button class="primary-btn full-btn" id="copyOrder" type="button">
+      Buyurtma matnini nusxalash
+    </button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="overlay" id="adminModal">
+  <div class="modal admin-modal">
+
+    <button class="close-btn" data-close="adminModal" type="button">×</button>
+
+    <!-- ADMIN LOGIN -->
+    <div id="adminLogin">
+      <div class="eyebrow">BOSHQARUV PANELI</div>
+      <h2>Admin kirish</h2>
+
+      <form id="adminLoginForm">
+        <label for="adminEmail">Email</label>
+        <input
+          type="email"
+          id="adminEmail"
+          required
+          placeholder="Admin emailingiz"
+        >
+
+        <label for="adminPassword">Parol</label>
+        <input
+          type="password"
+          id="adminPassword"
+          required
+          placeholder="Parol"
+        >
+
+        <button class="primary-btn full-btn" type="submit">
+          Kirish →
+        </button>
+      </form>
+
+      <p class="form-note">
+        Admin hisobini Firebase Authentication orqali oldindan yaratish kerak.
+      </p>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminDashboard" class="hidden">
+
+      <div class="admin-top">
+        <div>
+          <div class="eyebrow">TOP MARKET</div>
+          <h2>Admin panel</h2>
+        </div>
+
+        <button class="secondary-btn" id="adminLogout" type="button">
+          Chiqish
+        </button>
+      </div>
+
+      <!-- STATISTICS -->
+      <div class="admin-stats">
+        <div>
+          <strong id="adminProductsCount">0</strong>
+          <small>Mahsulotlar</small>
+        </div>
+
+        <div>
+          <strong id="adminOrdersCount">0</strong>
+          <small>Buyurtmalar</small>
+        </div>
+      </div>
+
+      <!-- PRODUCT FORM -->
+      <h3 id="productFormTitle">Yangi mahsulot qo‘shish</h3>
+
+      <form id="productForm">
+        <input type="hidden" id="editProductId">
+
+        <label for="productName">Mahsulot nomi</label>
+        <input
+          id="productName"
+          required
+          maxlength="80"
+          placeholder="Masalan: iPhone 11 ekran"
+        >
+
+        <label for="productCategory">Kategoriya</label>
+        <select id="productCategory" required>
+          <option value="Ekran">Ekran</option>
+          <option value="Boshqa">Boshqa</option>
+        </select>
+
+        <label for="productPrice">Narxi (so‘m)</label>
+        <input
+          id="productPrice"
+          type="number"
+          min="0"
+          max="1000000000"
+          step="1"
+          required
+          placeholder="Masalan: 250000"
+        >
+
+        <label for="productDescription">Mahsulot haqida</label>
+        <textarea
+          id="productDescription"
+          maxlength="500"
+          placeholder="Mahsulot haqida ma’lumot..."
+        ></textarea>
+
+        <!-- RASM URL MAYDONI SCRIPT.JS TOMONIDAN IXTiyoriy QOLADI -->
+
+        <button
+          class="primary-btn full-btn"
+          id="productSubmit"
+          type="submit"
+        >
+          Mahsulotni saqlash
+        </button>
+
+        <button
+          class="secondary-btn full-btn hidden"
+          type="button"
+          id="cancelEdit"
+        >
+          Bekor qilish
+        </button>
+      </form>
+
+      <!-- LOAN FORM -->
+      <h3 class="admin-list-title">Qarzga mahsulot berish</h3>
+
+      <form id="loanForm" class="loan-form">
+
+        <label for="loanCustomerName">Mijozning ismi</label>
+        <input
+          id="loanCustomerName"
+          required
+          maxlength="60"
+          placeholder="Masalan: Ali"
+        >
+
+        <label for="loanCustomerPhone">Telefon raqami</label>
+        <input
+          id="loanCustomerPhone"
+          type="tel"
+          required
+          maxlength="20"
+          placeholder="+998 90 123 45 67"
+        >
+
+        <label for="loanProduct">Mahsulot</label>
+        <select id="loanProduct" required>
+          <option value="">Mahsulotni tanlang</option>
+        </select>
+
+        <label for="loanQuantity">Nechta dona?</label>
+        <input
+          id="loanQuantity"
+          type="number"
+          min="1"
+          step="1"
+          value="1"
+          required
+        >
+
+        <label for="loanNote">Izoh</label>
+        <textarea
+          id="loanNote"
+          maxlength="300"
+          placeholder="Qo‘shimcha ma’lumot..."
+        ></textarea>
+
+        <button class="primary-btn full-btn" type="submit">
+          Qarzga berish
+        </button>
+      </form>
+
+      <!-- LOAN LIST -->
+      <h3 class="admin-list-title">Foydalanuvchilar va qarzlar</h3>
+
+      <div class="search-box admin-search">
+        <span>⌕</span>
+        <input
+          id="loanSearch"
+          type="search"
+          placeholder="Ism, telefon yoki mahsulot..."
+        >
+      </div>
+
+      <div id="adminLoanList"></div>
+
+      <!-- PRODUCT SEARCH AND LIST -->
+      <h3 class="admin-list-title">Mahsulotlarni boshqarish</h3>
+
+      <div class="search-box admin-search">
+        <span>⌕</span>
+        <input
+          id="adminProductSearch"
+          type="search"
+          placeholder="Mahsulot nomi bo‘yicha qidirish..."
+        >
+      </div>
+
+      <div id="adminProductList"></div>
+
+      <!-- ORDERS -->
+      <h3 class="admin-list-title">Buyurtmalar</h3>
+
+      <div id="adminOrderList"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- JAVASCRIPT -->
+<script type="module" src="script.js"></script>
+
+</body>
+</html>
