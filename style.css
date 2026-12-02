@@ -1168,3 +1168,1299 @@ select {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* =========================================
+   TOP MARKET — PREMIUM ADMIN DASHBOARD
+========================================= */
+
+:root {
+  --admin-primary: #3767ee;
+  --admin-primary-dark: #244fd0;
+  --admin-bg: #f3f6fc;
+  --admin-card: #ffffff;
+  --admin-text: #17243b;
+  --admin-muted: #8490a5;
+  --admin-border: #e8edf5;
+  --admin-radius: 18px;
+  --admin-shadow: 0 8px 30px rgba(29, 53, 96, .055);
+}
+
+/* ADMIN MODAL */
+
+.admin-modal {
+  width: min(1150px, 96vw) !important;
+  max-height: 94vh !important;
+  padding: 30px !important;
+  border-radius: 24px !important;
+  background: var(--admin-bg) !important;
+  box-shadow: 0 30px 100px rgba(10, 25, 55, .22) !important;
+}
+
+/* ADMIN HEADER */
+
+.admin-top {
+  padding: 5px 0 22px;
+  border-bottom: 1px solid var(--admin-border);
+  margin-bottom: 22px;
+}
+
+.admin-top h2 {
+  font-size: 27px !important;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--admin-text);
+}
+
+.admin-top h2::before {
+  content: "◈";
+  color: var(--admin-primary);
+  margin-right: 10px;
+}
+
+#adminLogout {
+  background: #fff0f0;
+  color: #d34d4d;
+  border: 1px solid #ffdddd;
+  padding: 10px 16px;
+  border-radius: 11px;
+  font-weight: 700;
+}
+
+#adminLogout:hover {
+  background: #d34d4d;
+  color: white;
+}
+
+/* DASHBOARD STATISTICS */
+
+.admin-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 28px;
+}
+
+.admin-stats > div,
+#inventoryStats > div {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 22px;
+  box-shadow: var(--admin-shadow);
+  transition: .25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-stats > div:hover,
+#inventoryStats > div:hover {
+  transform: translateY(-4px);
+  border-color: #cbd9ff;
+  box-shadow: 0 15px 35px rgba(55, 103, 238, .10);
+}
+
+.admin-stats strong {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--admin-primary);
+  letter-spacing: -1px;
+}
+
+.admin-stats small,
+#inventoryStats small {
+  color: var(--admin-muted);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* SECTION HEADINGS */
+
+.admin-modal h3 {
+  font-size: 18px !important;
+  color: var(--admin-text);
+  font-weight: 800 !important;
+  margin: 27px 0 15px !important;
+  letter-spacing: -.4px;
+}
+
+.admin-list-title {
+  border-top: 1px solid var(--admin-border);
+  padding-top: 25px;
+}
+
+/* FORM DESIGN */
+
+#productForm,
+.loan-form,
+#adminLoginForm {
+  padding: 22px;
+  border-radius: var(--admin-radius);
+  border: 1px solid var(--admin-border);
+  background: white;
+  box-shadow: var(--admin-shadow);
+}
+
+.admin-modal input,
+.admin-modal textarea,
+.admin-modal select {
+  border: 1px solid #e3e9f3;
+  background: #f8faff;
+  border-radius: 11px;
+  min-height: 44px;
+  transition: .2s;
+}
+
+.admin-modal input:focus,
+.admin-modal textarea:focus,
+.admin-modal select:focus {
+  border-color: var(--admin-primary);
+  background: white;
+  box-shadow: 0 0 0 4px rgba(55, 103, 238, .09);
+}
+
+.admin-modal label {
+  color: #526078;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* BUTTONS */
+
+.admin-modal button {
+  transition: .2s ease;
+}
+
+.admin-modal .primary-btn {
+  background: linear-gradient(
+    135deg,
+    #4776f5,
+    #2854d5
+  );
+  box-shadow: 0 7px 17px rgba(55, 103, 238, .20);
+}
+
+.admin-modal .primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px rgba(55, 103, 238, .25);
+}
+
+.admin-modal .edit-btn {
+  background: #edf2ff;
+  color: #3767ee;
+  border: 1px solid #dce6ff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 800;
+}
+
+.admin-modal .edit-btn:hover {
+  background: #3767ee;
+  color: white;
+}
+
+.admin-modal .delete-btn {
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+/* PRODUCT AND ORDER CARDS */
+
+#adminProductList,
+#adminOrderList,
+#adminLoanList {
+  gap: 13px;
+}
+
+#adminProductList .admin-product,
+#adminOrderList .admin-order {
+  background: white;
+  border: 1px solid var(--admin-border);
+  border-radius: 15px;
+  padding: 18px;
+  box-shadow: 0 3px 12px rgba(20, 40, 80, .025);
+  transition: .2s;
+}
+
+#adminProductList .admin-product:hover,
+#adminOrderList .admin-order:hover {
+  border-color: #cbd9ff;
+  transform: translateY(-2px);
+}
+
+#adminProductList b,
+#adminOrderList b {
+  color: var(--admin-text);
+  font-size: 14px;
+}
+
+#adminProductList small,
+#adminOrderList small {
+  font-size: 12px;
+  color: var(--admin-muted);
+}
+
+/* INVENTORY */
+
+#inventoryStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin: 18px 0;
+}
+
+#inventoryStats > div {
+  padding: 19px;
+}
+
+#inventoryStats b {
+  display: block;
+  margin-top: 9px;
+  color: var(--admin-primary);
+  font-size: 22px;
+}
+
+/* LOAN PAYMENT DASHBOARD */
+
+#loanPaymentToolbar {
+  background: white;
+  border: 1px solid var(--admin-border);
+  border-radius: 20px;
+  padding: 17px;
+  box-shadow: var(--admin-shadow);
+  margin: 15px 0 20px;
+}
+
+#loanPaymentToolbar > div:first-child > div {
+  background: #f8faff;
+  border: 1px solid #e8edf8;
+  border-radius: 14px;
+  padding: 17px;
+}
+
+#loanPaymentToolbar small {
+  display: block;
+  color: var(--admin-muted);
+  font-weight: 700;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+
+#loanPaymentToolbar b {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--admin-text);
+}
+
+#loanPaymentToolbar button {
+  border: 1px solid var(--admin-border);
+  background: #f8faff;
+  color: #61708a;
+  padding: 10px 18px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#loanPaymentToolbar button:hover {
+  background: #edf2ff;
+  border-color: #b9cbff;
+  color: var(--admin-primary);
+}
+
+#loanPaymentToolbar button[style*="rgb(201, 155, 53)"] {
+  background: #3767ee !important;
+  color: white !important;
+  border-color: #3767ee !important;
+}
+
+/* LOAN CARDS */
+
+#adminLoanList > .admin-product {
+  display: block;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--admin-border);
+  border-radius: 17px;
+  box-shadow: 0 5px 20px rgba(20, 40, 80, .035);
+  transition: .25s;
+}
+
+#adminLoanList > .admin-product:hover {
+  border-color: #cbd9ff;
+  box-shadow: 0 12px 30px rgba(55, 103, 238, .08);
+  transform: translateY(-2px);
+}
+
+#adminLoanList > .admin-product > div {
+  width: 100%;
+}
+
+#adminLoanList b {
+  display: block;
+  font-size: 16px;
+  color: var(--admin-text);
+  margin-bottom: 9px;
+}
+
+#adminLoanList small {
+  color: #78869c;
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+/* LOAN DETAILS */
+
+#adminLoanList details {
+  margin-top: 15px !important;
+  background: #f6f8fd;
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid var(--admin-border);
+}
+
+#adminLoanList summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--admin-primary);
+}
+
+/* PAYMENT BUTTON */
+
+#adminLoanList [data-pay-loan] {
+  background: linear-gradient(135deg, #1baf70, #11945c);
+  color: white;
+  border: none;
+  padding: 11px 17px;
+  border-radius: 11px;
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(21, 150, 83, .17);
+}
+
+#adminLoanList [data-pay-loan]:hover {
+  background: #087d4a;
+  transform: translateY(-2px);
+}
+
+/* RETURN BUTTON */
+
+#adminLoanList [data-return-loan] {
+  background: #edf2ff;
+  color: #3767ee;
+  border: 1px solid #dce6ff;
+  padding: 11px 17px;
+  border-radius: 11px;
+  font-weight: 800;
+}
+
+/* SEARCH */
+
+#adminProductSearch,
+#loanSearch,
+.admin-search input {
+  background: white;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  padding: 13px 16px;
+  box-shadow: 0 3px 12px rgba(20, 40, 80, .025);
+}
+
+#adminProductSearch:focus,
+#loanSearch:focus {
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 4px #3767ee12;
+}
+
+/* LOGIN */
+
+#adminLogin {
+  max-width: 450px;
+  margin: 30px auto;
+  padding: 25px;
+  background: white;
+  border: 1px solid var(--admin-border);
+  border-radius: 20px;
+  box-shadow: var(--admin-shadow);
+}
+
+/* MOBILE */
+
+@media(max-width: 700px) {
+  .admin-modal {
+    width: 100% !important;
+    padding: 20px 14px !important;
+    border-radius: 19px !important;
+  }
+
+  .admin-top h2 {
+    font-size: 21px !important;
+  }
+
+  .admin-stats {
+    gap: 9px;
+  }
+
+  .admin-stats > div {
+    padding: 14px;
+  }
+
+  .admin-stats strong {
+    font-size: 23px;
+  }
+
+  #inventoryStats {
+    grid-template-columns: 1fr;
+  }
+
+  #loanPaymentToolbar {
+    padding: 12px;
+  }
+
+  #loanPaymentToolbar > div:first-child {
+    grid-template-columns: 1fr !important;
+  }
+
+  #loanPaymentToolbar button {
+    flex: 1;
+    padding: 10px 8px;
+  }
+
+  #adminLoanList > .admin-product {
+    padding: 15px;
+  }
+
+  #adminLoanList [data-pay-loan],
+  #adminLoanList [data-return-loan] {
+    flex: 1;
+    font-size: 11px;
+    padding: 11px 8px;
+  }
+}
+
+/* ==========================================
+   TOP MARKET — ADMIN PRO 2026
+   Premium dark dashboard
+========================================== */
+
+:root {
+  --pro-bg: #0b1220;
+  --pro-panel: #111c30;
+  --pro-card: #16243b;
+  --pro-card-hover: #1b2c48;
+  --pro-border: rgba(148, 170, 210, .13);
+  --pro-blue: #4d8dff;
+  --pro-blue-light: #77aaff;
+  --pro-text: #f3f7ff;
+  --pro-muted: #91a2bf;
+  --pro-green: #25c78a;
+  --pro-red: #ff637d;
+  --pro-radius: 18px;
+}
+
+/* MAIN ADMIN WINDOW */
+
+.admin-modal {
+  width: min(1180px, 97vw) !important;
+  max-height: 95vh !important;
+  overflow-y: auto !important;
+  padding: 30px !important;
+  background:
+    radial-gradient(ellipse at top right, #1d3c6a55, transparent 38%),
+    var(--pro-bg) !important;
+  color: var(--pro-text) !important;
+  border: 1px solid var(--pro-border) !important;
+  border-radius: 25px !important;
+  box-shadow: 0 35px 100px #0009 !important;
+  scrollbar-width: thin;
+  scrollbar-color: #36547e transparent;
+}
+
+/* SCROLLBAR */
+
+.admin-modal::-webkit-scrollbar {
+  width: 7px;
+}
+
+.admin-modal::-webkit-scrollbar-thumb {
+  background: #36547e;
+  border-radius: 20px;
+}
+
+/* CLOSE BUTTON */
+
+.admin-modal > .close-btn {
+  top: 20px;
+  right: 22px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #24344e;
+  color: #c5d6f2;
+  font-size: 25px;
+  z-index: 5;
+}
+
+.admin-modal > .close-btn:hover {
+  background: #b83c58;
+  color: white;
+  transform: rotate(90deg);
+}
+
+/* HEADER */
+
+.admin-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 0 25px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid var(--pro-border);
+}
+
+.admin-top .eyebrow {
+  color: var(--pro-blue-light);
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.admin-top h2 {
+  color: var(--pro-text) !important;
+  font-size: clamp(24px, 3vw, 32px) !important;
+  font-weight: 800;
+  letter-spacing: -1.4px;
+  margin: 0 0 6px !important;
+}
+
+.admin-top h2::before {
+  content: "◈";
+  color: var(--pro-blue);
+  margin-right: 10px;
+}
+
+.admin-subtitle {
+  color: var(--pro-muted) !important;
+  font-size: 13px;
+}
+
+#adminLogout {
+  background: rgba(255, 99, 125, .10) !important;
+  color: #ff8297 !important;
+  border: 1px solid rgba(255, 99, 125, .22) !important;
+  border-radius: 12px;
+  padding: 11px 17px;
+  font-weight: 800;
+}
+
+#adminLogout:hover {
+  background: #e34f6b !important;
+  color: white !important;
+}
+
+/* STATISTICS */
+
+.admin-stats {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 27px !important;
+}
+
+.admin-stats > div {
+  position: relative;
+  overflow: hidden;
+  min-height: 125px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  padding: 23px !important;
+  background: linear-gradient(145deg, #192b49, #132139) !important;
+  border: 1px solid var(--pro-border) !important;
+  border-radius: var(--pro-radius) !important;
+  box-shadow: 0 10px 30px #0002 !important;
+  transition: .25s;
+}
+
+.admin-stats > div::after {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  right: -35px;
+  top: -45px;
+  border-radius: 50%;
+  background: #4d8dff12;
+}
+
+.admin-stats > div:hover {
+  transform: translateY(-4px);
+  border-color: #4d8dff70 !important;
+  box-shadow: 0 15px 35px #0004 !important;
+}
+
+.admin-stats strong {
+  color: var(--pro-blue-light) !important;
+  font-size: 34px !important;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.admin-stats small {
+  color: var(--pro-muted) !important;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* NAVIGATION */
+
+.admin-nav {
+  display: flex;
+  gap: 9px;
+  padding: 7px;
+  margin: 0 0 22px;
+  overflow-x: auto;
+  background: #111e33;
+  border: 1px solid var(--pro-border);
+  border-radius: 16px;
+  scrollbar-width: none;
+}
+
+.admin-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-tab {
+  flex: 1 0 auto;
+  min-height: 45px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #a5b5cf;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: .22s;
+}
+
+.admin-tab:hover {
+  background: #203453;
+  color: white;
+}
+
+.admin-tab.active {
+  background: linear-gradient(120deg, #438dff, #2761e8);
+  color: white;
+  border-color: #6ba5ff55;
+  box-shadow: 0 6px 20px #2761e855;
+}
+
+/* ADMIN PAGES */
+
+.admin-page {
+  display: none;
+  padding: 8px 0 18px;
+  animation: proPageIn .25s ease;
+}
+
+.admin-page.active {
+  display: block;
+}
+
+@keyframes proPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-section-heading {
+  margin: 10px 0 22px;
+}
+
+.admin-section-heading h3 {
+  color: var(--pro-text) !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  margin: 0 0 7px !important;
+}
+
+.admin-section-heading p {
+  color: var(--pro-muted) !important;
+  font-size: 13px;
+}
+
+/* HOME CARDS */
+
+.admin-home-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-home-info > div {
+  min-height: 155px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 21px;
+  background: linear-gradient(145deg, #192c4a, #142139);
+  border: 1px solid var(--pro-border);
+  border-radius: 17px;
+  transition: .25s;
+}
+
+.admin-home-info > div:hover {
+  transform: translateY(-4px);
+  background: var(--pro-card-hover);
+  border-color: #4d8dff66;
+}
+
+.admin-home-info span {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #438dff20;
+  font-size: 22px;
+}
+
+.admin-home-info b {
+  color: var(--pro-text) !important;
+  font-size: 14px;
+}
+
+.admin-home-info small {
+  color: var(--pro-muted) !important;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* FORM CARDS */
+
+#productForm,
+.loan-form,
+#adminLoginForm {
+  display: grid;
+  gap: 10px;
+  padding: 23px;
+  background: linear-gradient(145deg, #162640, #111e33);
+  border: 1px solid var(--pro-border);
+  border-radius: 19px;
+  box-shadow: 0 10px 30px #0002;
+}
+
+.admin-modal label {
+  display: block;
+  color: #c7d7f1 !important;
+  font-size: 12px;
+  font-weight: 800;
+  margin: 8px 0 2px;
+}
+
+.admin-modal input,
+.admin-modal select,
+.admin-modal textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 12px 14px;
+  color: var(--pro-text) !important;
+  background: #0e1a2d !important;
+  border: 1px solid #304565 !important;
+  border-radius: 11px !important;
+  outline: none;
+  transition: .2s;
+}
+
+.admin-modal input::placeholder,
+.admin-modal textarea::placeholder {
+  color: #7387a8 !important;
+}
+
+.admin-modal input:focus,
+.admin-modal select:focus,
+.admin-modal textarea:focus {
+  background: #13233d !important;
+  border-color: var(--pro-blue) !important;
+  box-shadow: 0 0 0 3px #4d8dff20 !important;
+}
+
+.admin-modal select option {
+  background: #142139;
+  color: white;
+}
+
+.admin-modal textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* BUTTONS */
+
+.admin-modal .primary-btn {
+  min-height: 46px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(120deg, #4d96ff, #2862e9) !important;
+  color: white !important;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 800;
+  box-shadow: 0 7px 20px #2862e944;
+  transition: .22s;
+}
+
+.admin-modal .primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px #2862e966;
+}
+
+.admin-modal .secondary-btn {
+  background: #203453 !important;
+  color: #d9e7ff !important;
+  border: 1px solid #35547d !important;
+  border-radius: 11px;
+  font-weight: 800;
+}
+
+.admin-modal .secondary-btn:hover {
+  background: #2a456c !important;
+}
+
+/* SECTION TITLES */
+
+.admin-modal .admin-list-title {
+  padding-top: 22px;
+  margin-top: 28px !important;
+  border-top: 1px solid var(--pro-border);
+  color: var(--pro-text) !important;
+}
+
+.admin-modal h3 {
+  color: var(--pro-text) !important;
+}
+
+/* SEARCH */
+
+.admin-modal .search-box {
+  width: 100%;
+  min-height: 48px;
+  margin: 15px 0 18px;
+  padding: 0 14px;
+  background: #0e1a2d !important;
+  border: 1px solid #304565 !important;
+  border-radius: 12px;
+}
+
+.admin-modal .search-box:focus-within {
+  border-color: var(--pro-blue) !important;
+  box-shadow: 0 0 0 3px #4d8dff20;
+}
+
+.admin-modal .search-box span {
+  color: var(--pro-blue-light) !important;
+}
+
+.admin-modal .search-box input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* PRODUCT / ORDER / LOAN LISTS */
+
+#adminProductList,
+#adminOrderList,
+#adminLoanList {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+
+#adminProductList .admin-product,
+#adminOrderList .admin-order,
+#adminLoanList .admin-product {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 19px !important;
+  background: linear-gradient(145deg, #192b47, #142139) !important;
+  border: 1px solid var(--pro-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 20px #0002;
+  transition: .23s;
+}
+
+#adminProductList .admin-product:hover,
+#adminOrderList .admin-order:hover,
+#adminLoanList .admin-product:hover {
+  transform: translateY(-3px);
+  border-color: #4d8dff77 !important;
+  box-shadow: 0 12px 28px #0003;
+}
+
+#adminProductList b,
+#adminOrderList b,
+#adminLoanList b {
+  color: var(--pro-text) !important;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#adminProductList small,
+#adminOrderList small,
+#adminLoanList small {
+  color: var(--pro-muted) !important;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ACTION BUTTONS */
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-actions button {
+  min-height: 36px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.admin-modal .edit-btn {
+  background: #234778 !important;
+  color: #bcd8ff !important;
+  border: 1px solid #3768a5;
+}
+
+.admin-modal .edit-btn:hover {
+  background: #3478e9 !important;
+  color: white !important;
+}
+
+.admin-modal .delete-btn {
+  background: #51283b !important;
+  color: #ffb6c5 !important;
+  border: 1px solid #784055;
+}
+
+.admin-modal .delete-btn:hover {
+  background: #d34866 !important;
+  color: white !important;
+}
+
+/* INVENTORY STATISTICS */
+
+#inventoryStats,
+.inventory-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin: 17px 0;
+}
+
+#inventoryStats > div,
+.inventory-stat {
+  padding: 19px;
+  background: #192b47 !important;
+  border: 1px solid var(--pro-border) !important;
+  border-radius: 15px;
+}
+
+#inventoryStats b,
+.inventory-stat strong {
+  display: block;
+  color: var(--pro-blue-light) !important;
+  font-size: 21px;
+  margin-top: 8px;
+}
+
+#inventoryStats small,
+.inventory-stat small {
+  color: var(--pro-muted) !important;
+  font-size: 11px;
+}
+
+/* LOAN TOOLBAR */
+
+#loanPaymentToolbar {
+  padding: 17px !important;
+  margin: 15px 0 20px;
+  background: #162640 !important;
+  border: 1px solid var(--pro-border) !important;
+  border-radius: 17px !important;
+  box-shadow: 0 8px 25px #0002;
+}
+
+#loanPaymentToolbar > div:first-child > div {
+  padding: 16px;
+  background: #0e1a2d !important;
+  border: 1px solid var(--pro-border) !important;
+  border-radius: 13px;
+}
+
+#loanPaymentToolbar small {
+  color: var(--pro-muted) !important;
+  font-size: 11px;
+}
+
+#loanPaymentToolbar b {
+  color: var(--pro-text) !important;
+  font-size: 19px;
+}
+
+#loanPaymentToolbar button {
+  padding: 10px 16px;
+  background: #203453 !important;
+  color: #c4d7f6 !important;
+  border: 1px solid #35547d !important;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#loanPaymentToolbar button:hover,
+#loanPaymentToolbar button.active {
+  background: #3478ed !important;
+  color: white !important;
+  border-color: #3478ed !important;
+}
+
+/* LOAN DETAILS */
+
+#adminLoanList details {
+  margin-top: 14px !important;
+  padding: 13px;
+  background: #0e1a2d !important;
+  border: 1px solid var(--pro-border) !important;
+  border-radius: 12px;
+  color: #c7d7f1;
+}
+
+#adminLoanList summary {
+  color: var(--pro-blue-light) !important;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#adminLoanList details p {
+  color: var(--pro-muted) !important;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 10px;
+}
+
+/* LOAN PAYMENT / RETURN */
+
+#adminLoanList [data-pay-loan] {
+  min-height: 40px;
+  padding: 10px 16px;
+  background: linear-gradient(120deg, #22bf88, #11966b) !important;
+  color: white !important;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 800;
+  box-shadow: 0 5px 15px #15965330;
+}
+
+#adminLoanList [data-pay-loan]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+#adminLoanList [data-return-loan] {
+  min-height: 40px;
+  padding: 10px 16px;
+  background: #234778 !important;
+  color: #d3e5ff !important;
+  border: 1px solid #3768a5 !important;
+  border-radius: 10px;
+  font-weight: 800;
+}
+
+#adminLoanList [data-return-loan]:hover {
+  background: #3478e9 !important;
+  color: white !important;
+}
+
+/* STATUS */
+
+.loan-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.loan-status.active {
+  background: #63451c55 !important;
+  color: #ffc86a !important;
+  border: 1px solid #a7793155;
+}
+
+.loan-status.returned {
+  background: #145d4655 !important;
+  color: #65e3b0 !important;
+  border: 1px solid #258b6755;
+}
+
+/* LOGIN */
+
+#adminLogin {
+  max-width: 440px;
+  margin: 35px auto;
+  padding: 28px;
+  background: linear-gradient(145deg, #192b47, #111e33);
+  border: 1px solid var(--pro-border);
+  border-radius: 21px;
+  box-shadow: 0 20px 50px #0004;
+}
+
+#adminLogin h2 {
+  color: var(--pro-text) !important;
+  margin-bottom: 20px;
+}
+
+/* NOTES */
+
+.admin-modal .form-note {
+  color: #8295b3 !important;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .admin-modal {
+    width: 100% !important;
+    max-height: 96vh !important;
+    padding: 20px 14px !important;
+    border-radius: 19px !important;
+  }
+
+  .admin-top {
+    align-items: flex-start;
+    padding-right: 35px;
+  }
+
+  .admin-top h2 {
+    font-size: 23px !important;
+  }
+
+  .admin-subtitle {
+    font-size: 11px;
+  }
+
+  #adminLogout {
+    padding: 9px 11px;
+    font-size: 11px;
+  }
+
+  .admin-stats {
+    gap: 9px;
+  }
+
+  .admin-stats > div {
+    min-height: 100px;
+    padding: 15px !important;
+  }
+
+  .admin-stats strong {
+    font-size: 26px !important;
+  }
+
+  .admin-nav {
+    gap: 6px;
+    padding: 5px;
+  }
+
+  .admin-tab {
+    padding: 11px 13px;
+    font-size: 11px;
+  }
+
+  .admin-home-info {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-home-info > div {
+    min-height: auto;
+    padding: 16px;
+  }
+
+  #productForm,
+  .loan-form,
+  #adminLoginForm {
+    padding: 17px;
+  }
+
+  #adminProductList .admin-product,
+  #adminOrderList .admin-order,
+  #adminLoanList .admin-product {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 15px !important;
+  }
+
+  .admin-actions {
+    width: 100%;
+  }
+
+  .admin-actions button {
+    flex: 1;
+  }
+
+  #inventoryStats,
+  .inventory-stats {
+    grid-template-columns: 1fr;
+  }
+
+  #loanPaymentToolbar {
+    padding: 12px !important;
+  }
+
+  #loanPaymentToolbar > div:first-child {
+    grid-template-columns: 1fr !important;
+  }
+
+  #loanPaymentToolbar button {
+    flex: 1;
+    padding: 10px 8px;
+  }
+
+  #adminLoanList [data-pay-loan],
+  #adminLoanList [data-return-loan] {
+    flex: 1;
+    font-size: 11px;
+    padding: 10px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-modal *,
+  .admin-modal *::before,
+  .admin-modal *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

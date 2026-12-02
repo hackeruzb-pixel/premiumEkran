@@ -67,6 +67,53 @@ let toastTimer = null;
 
 const $ = (selector) => document.querySelector(selector);
 
+// ================================================
+// ADMIN NAVIGATION
+// ================================================
+
+function initAdminNavigation() {
+  const nav = $('#adminNav');
+
+  if (!nav || nav.dataset.ready === 'true') return;
+
+  nav.dataset.ready = 'true';
+
+  nav.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-admin-tab]');
+    if (!button) return;
+
+    const pageName = button.dataset.adminTab;
+
+    document.querySelectorAll('[data-admin-tab]').forEach((item) => {
+      item.classList.toggle('active', item === button);
+    });
+
+    document.querySelectorAll('[data-admin-page]').forEach((page) => {
+      page.classList.toggle(
+        'active',
+        page.dataset.adminPage === pageName
+      );
+    });
+
+    if (pageName === 'products') {
+      renderAdmin();
+    }
+
+    if (pageName === 'loans') {
+      renderLoans();
+      renderLoanProducts();
+    }
+  });
+}
+
+function openAdminPage(pageName) {
+  const button = document.querySelector(
+    `[data-admin-tab="${pageName}"]`
+  );
+
+  button?.click();
+}
+
 const productCollection = collection(db, 'products');
 const orderCollection = collection(db, 'orders');
 const loanCollection = collection(db, 'loans');
@@ -279,6 +326,7 @@ function startProductsListener() {
       if (isAdmin) {
         renderAdmin();
         renderLoanProducts();
+
       }
     },
     (error) => {
@@ -827,7 +875,8 @@ onAuthStateChanged(auth, (user) => {
   if (isAdmin) {
     $('#adminLogin').classList.add('hidden');
     $('#adminDashboard').classList.remove('hidden');
-
+initAdminNavigation();
+openAdminPage('home');
     startOrdersListener();
     startLoansListener();
 
@@ -1147,38 +1196,48 @@ $('#loanForm')?.addEventListener('submit', async (event) => {
     const productRef = doc(db, 'products', productId);
     const loanRef = doc(loanCollection);
 
-    await runTransaction(db, async (transaction) => {
-      const productSnapshot = await transaction.get(productRef);
+  
+await runTransaction(db, async (transaction) => {
+  const productSnapshot = await transaction.get(productRef);
 
-      if (!productSnapshot.exists()) {
-        throw new Error('Mahsulot topilmadi.');
-      }
+  if (!productSnapshot.exists()) {
+    throw new Error('Mahsulot topilmadi.');
+  }
 
-      const product = productSnapshot.data();
-      const stock = getStock(product);
+  const product = productSnapshot.data();
+  const stock = getStock(product);
 
-      if (stock < quantity) {
-        throw new Error(`Faqat ${stock} dona mahsulot mavjud.`);
-      }
+  if (stock < quantity) {
+    throw new Error(`Faqat ${stock} dona mahsulot mavjud.`);
+  }
 
-      transaction.update(productRef, {
-        stock: stock - quantity,
-        updatedAt: serverTimestamp()
-      });
+  const unitPrice = Number(product.price) || 0;
+  const totalAmount = unitPrice * quantity;
 
-      transaction.set(loanRef, {
-        customerName: name,
-        customerPhone: phone,
-        productId,
-        productName: product.name || '',
-        quantity,
-        price: Number(product.price) || 0,
-        note,
-        status: 'Qarzda',
-        createdAt: serverTimestamp(),
-        returnedAt: null
-      });
-    });
+  transaction.update(productRef, {
+    stock: stock - quantity,
+    updatedAt: serverTimestamp()
+  });
+
+  // QARZ HUJJATINI FIRESTORE'GA SAQLASH
+  transaction.set(loanRef, {
+    customerName: name,
+    customerPhone: phone,
+    productId,
+    productName: product.name || '',
+    quantity,
+    price: unitPrice,
+    totalAmount,
+    paidAmount: 0,
+    remainingAmount: totalAmount,
+    paymentStatus: 'Ochiq',
+    payments: [],
+    note,
+    status: 'Qarzda',
+    createdAt: serverTimestamp()
+  });
+});
+
 
     event.currentTarget.reset();
     $('#loanQuantity').value = 1;
@@ -1227,7 +1286,132 @@ function startLoansListener() {
   );
 }
 
+// ================================================
+// LOANS — FILTERS AND STATISTICS
+// ================================================
 
+let activeLoanFilter = 'Barchasi';
+
+function ensureLoanPaymentUI() {
+  const list = $('#adminLoanList');
+
+  if (!list || $('#loanPaymentToolbar')) return;
+
+  const toolbar = document.createElement('div');
+
+  toolbar.id = 'loanPaymentToolbar';
+
+  toolbar.style.cssText = `
+    margin:15px 0;
+    display:grid;
+    gap:12px;
+  `;
+
+  toolbar.innerHTML = `
+    <div style="
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+      gap:10px;
+    ">
+      <div class="admin-product">
+        <div>
+          <small>Jami qarz</small>
+          <b id="loanTotalStat">0 so‘m</b>
+        </div>
+      </div>
+
+      <div class="admin-product">
+        <div>
+          <small>To‘langan</small>
+          <b id="loanPaidStat">0 so‘m</b>
+        </div>
+      </div>
+
+      <div class="admin-product">
+        <div>
+          <small>Qolgan qarz</small>
+          <b id="loanRemainingStat">0 so‘m</b>
+        </div>
+      </div>
+    </div>
+
+    <div style="
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    ">
+      <button data-loan-filter="Barchasi">Barchasi</button>
+      <button data-loan-filter="Ochiq">Ochiq</button>
+      <button data-loan-filter="Yopilgan">Yopilgan</button>
+    </div>
+  `;
+
+  list.parentNode.insertBefore(toolbar, list);
+}
+
+function getLoanAmounts(loan) {
+  const total =
+    Number(loan.totalAmount) ||
+    Number(loan.price || 0) * Number(loan.quantity || 0);
+
+  const paid = Math.min(
+    total,
+    Math.max(0, Number(loan.paidAmount) || 0)
+  );
+
+  const remaining = Math.max(0, total - paid);
+
+  return {
+    total,
+    paid,
+    remaining,
+    status: remaining <= 0 ? 'Yopilgan' : 'Ochiq'
+  };
+}
+
+function renderLoanStats() {
+  ensureLoanPaymentUI();
+
+  const total = loans.reduce(
+    (sum, loan) => sum + getLoanAmounts(loan).total,
+    0
+  );
+
+  const paid = loans.reduce(
+    (sum, loan) => sum + getLoanAmounts(loan).paid,
+    0
+  );
+
+  const remaining = loans.reduce(
+    (sum, loan) => sum + getLoanAmounts(loan).remaining,
+    0
+  );
+
+  if ($('#loanTotalStat')) {
+    $('#loanTotalStat').textContent = formatPrice(total);
+    $('#loanPaidStat').textContent = formatPrice(paid);
+    $('#loanRemainingStat').textContent = formatPrice(remaining);
+  }
+
+  document.querySelectorAll('[data-loan-filter]').forEach((button) => {
+    const active = button.dataset.loanFilter === activeLoanFilter;
+
+    button.style.background = active ? '#c99b35' : '';
+    button.style.color = active ? '#111' : '';
+  });
+}
+$('#adminLoanList')?.parentNode?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-loan-filter]');
+
+  if (!button) return;
+
+  activeLoanFilter = button.dataset.loanFilter;
+
+  renderLoans();
+});
+// ================================================
+// LOANS — RENDER
+// ================================================
 // ================================================
 // LOANS — RENDER
 // ================================================
@@ -1236,6 +1420,8 @@ function renderLoans() {
   const list = $('#adminLoanList');
 
   if (!list) return;
+
+  ensureLoanPaymentUI();
 
   const search = (
     $('#loanSearch')?.value || ''
@@ -1248,16 +1434,34 @@ function renderLoans() {
       loan.productName
     ].join(' ').toLowerCase();
 
-    return text.includes(search);
+    const amounts = getLoanAmounts(loan);
+
+    const filterMatch =
+      activeLoanFilter === 'Barchasi' ||
+      amounts.status === activeLoanFilter;
+
+    return text.includes(search) && filterMatch;
   });
+
+  renderLoanStats();
 
   list.innerHTML = filtered.length
     ? filtered.map((loan) => {
+        const amounts = getLoanAmounts(loan);
+
         const returned = loan.status === 'Qaytarildi';
 
+        const payments = Array.isArray(loan.payments)
+          ? loan.payments
+          : [];
+
         return `
-          <div class="admin-product">
-            <div>
+          <div class="admin-product" style="
+            margin-bottom:12px;
+            padding:15px;
+          ">
+            <div style="width:100%;">
+
               <b>${escapeHTML(loan.customerName)}</b>
 
               <small>
@@ -1273,43 +1477,188 @@ function renderLoans() {
               </small>
 
               <small>
-                Qiymati: ${formatPrice(
-                  Number(loan.price || 0) *
-                  Number(loan.quantity || 0)
-                )}
+                Jami qarz: ${formatPrice(amounts.total)}
+              </small>
+
+              <small style="color:#16a36a;">
+                To‘langan: ${formatPrice(amounts.paid)}
+              </small>
+
+              <small style="color:#d69b25;">
+                Qolgan: ${formatPrice(amounts.remaining)}
               </small>
 
               <small>
-                Holati: ${returned ? 'Qaytarildi' : 'Qarzda'}
+                To‘lov holati:
+                <b>${amounts.status}</b>
+              </small>
+
+              <small>
+                Mahsulot:
+                ${returned ? 'Omborga qaytarilgan' : 'Qarzda'}
               </small>
 
               ${loan.note
                 ? `<small>Izoh: ${escapeHTML(loan.note)}</small>`
                 : ''}
-            </div>
 
-            ${!returned ? `
-              <button
-                class="edit-btn"
-                data-return-loan="${escapeHTML(loan.id)}"
-              >
-                Qaytarildi
-              </button>
-            ` : '<span>Yopilgan</span>'}
+              ${payments.length ? `
+                <details style="margin-top:10px;">
+                  <summary>To‘lovlar tarixi (${payments.length})</summary>
+
+                  ${payments.map((payment) => `
+                    <small style="display:block;margin-top:7px;">
+                      ${formatPrice(payment.amount)}
+                      — ${escapeHTML(payment.date || '')}
+                    </small>
+                  `).join('')}
+                </details>
+              ` : ''}
+
+              <div style="
+                display:flex;
+                flex-wrap:wrap;
+                gap:8px;
+                margin-top:12px;
+              ">
+
+                ${amounts.remaining > 0 ? `
+                  <button
+                    class="edit-btn"
+                    data-pay-loan="${escapeHTML(loan.id)}"
+                  >
+                    💰 To‘lov qilish
+                  </button>
+                ` : `
+                  <span style="color:#16a36a;font-weight:bold;">
+                    ✓ To‘liq to‘langan
+                  </span>
+                `}
+
+                ${!returned ? `
+                  <button
+                    class="edit-btn"
+                    data-return-loan="${escapeHTML(loan.id)}"
+                  >
+                    Qaytarildi
+                  </button>
+                ` : ''}
+              </div>
+
+            </div>
           </div>
         `;
       }).join('')
     : '<p class="form-note">Qarzlar topilmadi.</p>';
 }
-
-
 // ================================================
 // LOANS — SEARCH
 // ================================================
 
 $('#loanSearch')?.addEventListener('input', renderLoans);
 
+// ================================================
+// LOANS — PAYMENT
+// ================================================
 
+$('#adminLoanList')?.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-pay-loan]');
+
+  if (!button || !isAdmin || !currentUser) return;
+
+  const loan = loans.find(
+    (item) => item.id === button.dataset.payLoan
+  );
+
+  if (!loan) return;
+
+  const amounts = getLoanAmounts(loan);
+
+  if (amounts.remaining <= 0) {
+    showToast('Bu qarz allaqachon yopilgan.');
+    return;
+  }
+
+  const input = prompt(
+    `Mijoz: ${loan.customerName}\n` +
+    `Jami qarz: ${formatPrice(amounts.total)}\n` +
+    `To‘langan: ${formatPrice(amounts.paid)}\n` +
+    `Qolgan: ${formatPrice(amounts.remaining)}\n\n` +
+    `To‘lov summasini kiriting:`
+  );
+
+  if (input === null) return;
+
+  const payment = Number(input.replace(/\s/g, '').replace(',', '.'));
+
+  if (
+    !Number.isFinite(payment) ||
+    payment <= 0 ||
+    payment > amounts.remaining
+  ) {
+    showToast('To‘lov summasini to‘g‘ri kiriting.');
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    const loanRef = doc(db, 'loans', loan.id);
+
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(loanRef);
+
+      if (!snapshot.exists()) {
+        throw new Error('Qarz topilmadi.');
+      }
+
+      const current = snapshot.data();
+      const currentAmounts = getLoanAmounts(current);
+
+      if (payment > currentAmounts.remaining) {
+        throw new Error('Qolgan qarz summasi o‘zgargan. Qayta tekshiring.');
+      }
+
+      const newPaid = currentAmounts.paid + payment;
+
+      const newRemaining = Math.max(
+        0,
+        currentAmounts.total - newPaid
+      );
+
+      const payments = Array.isArray(current.payments)
+        ? current.payments
+        : [];
+
+      payments.push({
+        amount: payment,
+        date: new Date().toLocaleString('uz-UZ'),
+        adminUid: currentUser.uid
+      });
+
+      transaction.update(loanRef, {
+        totalAmount: currentAmounts.total,
+        paidAmount: newPaid,
+        remainingAmount: newRemaining,
+
+        paymentStatus: newRemaining <= 0
+          ? 'Yopilgan'
+          : 'Ochiq',
+
+        payments,
+        updatedAt: serverTimestamp()
+      });
+    });
+
+    showToast('To‘lov muvaffaqiyatli saqlandi!');
+
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'To‘lovni saqlab bo‘lmadi.');
+  } finally {
+    button.disabled = false;
+  }
+});
 // ================================================
 // LOANS — RETURN
 // ================================================

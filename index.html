@@ -291,173 +291,182 @@
       </p>
     </div>
 
-    <!-- ADMIN DASHBOARD -->
-    <div id="adminDashboard" class="hidden">
+    
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="hidden">
 
-      <div class="admin-top">
-        <div>
-          <div class="eyebrow">TOP MARKET</div>
-          <h2>Admin panel</h2>
-        </div>
-
-        <button class="secondary-btn" id="adminLogout" type="button">
-          Chiqish
-        </button>
-      </div>
-
-      <!-- STATISTICS -->
-      <div class="admin-stats">
-        <div>
-          <strong id="adminProductsCount">0</strong>
-          <small>Mahsulotlar</small>
-        </div>
-
-        <div>
-          <strong id="adminOrdersCount">0</strong>
-          <small>Buyurtmalar</small>
-        </div>
-      </div>
-
-      <!-- PRODUCT FORM -->
-      <h3 id="productFormTitle">Yangi mahsulot qo‘shish</h3>
-
-      <form id="productForm">
-        <input type="hidden" id="editProductId">
-
-        <label for="productName">Mahsulot nomi</label>
-        <input
-          id="productName"
-          required
-          maxlength="80"
-          placeholder="Masalan: iPhone 11 ekran"
-        >
-
-        <label for="productCategory">Kategoriya</label>
-        <select id="productCategory" required>
-          <option value="Ekran">Ekran</option>
-          <option value="Boshqa">Boshqa</option>
-        </select>
-
-        <label for="productPrice">Narxi (so‘m)</label>
-        <input
-          id="productPrice"
-          type="number"
-          min="0"
-          max="1000000000"
-          step="1"
-          required
-          placeholder="Masalan: 250000"
-        >
-
-        <label for="productDescription">Mahsulot haqida</label>
-        <textarea
-          id="productDescription"
-          maxlength="500"
-          placeholder="Mahsulot haqida ma’lumot..."
-        ></textarea>
-
-        <!-- RASM URL MAYDONI SCRIPT.JS TOMONIDAN IXTiyoriy QOLADI -->
-
-        <button
-          class="primary-btn full-btn"
-          id="productSubmit"
-          type="submit"
-        >
-          Mahsulotni saqlash
-        </button>
-
-        <button
-          class="secondary-btn full-btn hidden"
-          type="button"
-          id="cancelEdit"
-        >
-          Bekor qilish
-        </button>
-      </form>
-
-      <!-- LOAN FORM -->
-      <h3 class="admin-list-title">Qarzga mahsulot berish</h3>
-
-      <form id="loanForm" class="loan-form">
-
-        <label for="loanCustomerName">Mijozning ismi</label>
-        <input
-          id="loanCustomerName"
-          required
-          maxlength="60"
-          placeholder="Masalan: Ali"
-        >
-
-        <label for="loanCustomerPhone">Telefon raqami</label>
-        <input
-          id="loanCustomerPhone"
-          type="tel"
-          required
-          maxlength="20"
-          placeholder="+998 90 123 45 67"
-        >
-
-        <label for="loanProduct">Mahsulot</label>
-        <select id="loanProduct" required>
-          <option value="">Mahsulotni tanlang</option>
-        </select>
-
-        <label for="loanQuantity">Nechta dona?</label>
-        <input
-          id="loanQuantity"
-          type="number"
-          min="1"
-          step="1"
-          value="1"
-          required
-        >
-
-        <label for="loanNote">Izoh</label>
-        <textarea
-          id="loanNote"
-          maxlength="300"
-          placeholder="Qo‘shimcha ma’lumot..."
-        ></textarea>
-
-        <button class="primary-btn full-btn" type="submit">
-          Qarzga berish
-        </button>
-      </form>
-
-      <!-- LOAN LIST -->
-      <h3 class="admin-list-title">Foydalanuvchilar va qarzlar</h3>
-
-      <div class="search-box admin-search">
-        <span>⌕</span>
-        <input
-          id="loanSearch"
-          type="search"
-          placeholder="Ism, telefon yoki mahsulot..."
-        >
-      </div>
-
-      <div id="adminLoanList"></div>
-
-      <!-- PRODUCT SEARCH AND LIST -->
-      <h3 class="admin-list-title">Mahsulotlarni boshqarish</h3>
-
-      <div class="search-box admin-search">
-        <span>⌕</span>
-        <input
-          id="adminProductSearch"
-          type="search"
-          placeholder="Mahsulot nomi bo‘yicha qidirish..."
-        >
-      </div>
-
-      <div id="adminProductList"></div>
-
-      <!-- ORDERS -->
-      <h3 class="admin-list-title">Buyurtmalar</h3>
-
-      <div id="adminOrderList"></div>
-
+  <div class="admin-top">
+    <div>
+      <div class="eyebrow">TOP MARKET</div>
+      <h2>Admin panel</h2>
+      <p class="admin-subtitle">Do‘kon boshqaruv markazi</p>
     </div>
+
+    <button class="secondary-btn" id="adminLogout" type="button">
+      Chiqish
+    </button>
+  </div>
+
+  <!-- STATISTIKA -->
+  <div class="admin-stats">
+    <div>
+      <strong id="adminProductsCount">0</strong>
+      <small>Mahsulotlar</small>
+    </div>
+    <div>
+      <strong id="adminOrdersCount">0</strong>
+      <small>Buyurtmalar</small>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="admin-nav" id="adminNav">
+    <button class="admin-tab active" data-admin-tab="home" type="button">
+      ◫ Bosh sahifa
+    </button>
+    <button class="admin-tab" data-admin-tab="products" type="button">
+      ▣ Mahsulotlar
+    </button>
+    <button class="admin-tab" data-admin-tab="orders" type="button">
+      ▤ Buyurtmalar
+    </button>
+    <button class="admin-tab" data-admin-tab="loans" type="button">
+      ◉ Qarzlar
+    </button>
+  </nav>
+
+  <!-- HOME -->
+  <section class="admin-page active" data-admin-page="home">
+    <div class="admin-section-heading">
+      <h3>Bosh sahifa</h3>
+      <p>Do‘koningizning umumiy holati</p>
+    </div>
+    <div class="admin-home-info">
+      <div>
+        <span>📦</span>
+        <b>Ombor nazorati</b>
+        <small>Mahsulotlar soni va umumiy qiymati</small>
+      </div>
+      <div>
+        <span>🛒</span>
+        <b>Savdo nazorati</b>
+        <small>Yangi buyurtmalarni kuzatish</small>
+      </div>
+      <div>
+        <span>💳</span>
+        <b>Qarz nazorati</b>
+        <small>To‘lovlar va qaytarilgan mahsulotlar</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="admin-page" data-admin-page="products">
+    <div class="admin-section-heading">
+      <h3 id="productFormTitle">Yangi mahsulot qo‘shish</h3>
+      <p>Mahsulotlarni boshqaring va omborni nazorat qiling</p>
+    </div>
+
+    <form id="productForm">
+      <input type="hidden" id="editProductId">
+
+      <label for="productName">Mahsulot nomi</label>
+      <input id="productName" required maxlength="80"
+        placeholder="Masalan: iPhone 11 ekran">
+
+      <label for="productCategory">Kategoriya</label>
+      <select id="productCategory" required>
+        <option value="Ekran">Ekran</option>
+        <option value="Boshqa">Boshqa</option>
+      </select>
+
+      <label for="productPrice">Narxi (so‘m)</label>
+      <input id="productPrice" type="number" min="0"
+        max="1000000000" step="1" required>
+
+      <label for="productDescription">Mahsulot haqida</label>
+      <textarea id="productDescription" maxlength="500"
+        placeholder="Mahsulot haqida ma’lumot..."></textarea>
+
+      <button class="primary-btn full-btn" id="productSubmit" type="submit">
+        Mahsulotni saqlash
+      </button>
+
+      <button class="secondary-btn full-btn hidden"
+        type="button" id="cancelEdit">
+        Bekor qilish
+      </button>
+    </form>
+
+    <h3 class="admin-list-title">Mahsulotlarni boshqarish</h3>
+
+    <div class="search-box admin-search">
+      <span>⌕</span>
+      <input id="adminProductSearch" type="search"
+        placeholder="Mahsulot qidirish...">
+    </div>
+
+    <div id="adminProductList"></div>
+  </section>
+
+  <!-- ORDERS -->
+  <section class="admin-page" data-admin-page="orders">
+    <div class="admin-section-heading">
+      <h3>Buyurtmalar</h3>
+      <p>Mijozlardan kelgan buyurtmalar</p>
+    </div>
+    <div id="adminOrderList"></div>
+  </section>
+
+  <!-- LOANS -->
+  <section class="admin-page" data-admin-page="loans">
+    <div class="admin-section-heading">
+      <h3>Qarzlar boshqaruvi</h3>
+      <p>Qarz berish, to‘lov olish va mahsulotni qaytarish</p>
+    </div>
+
+    <h3>Yangi qarz berish</h3>
+
+    <form id="loanForm" class="loan-form">
+      <label for="loanCustomerName">Mijozning ismi</label>
+      <input id="loanCustomerName" required maxlength="60"
+        placeholder="Masalan: Ali">
+
+      <label for="loanCustomerPhone">Telefon raqami</label>
+      <input id="loanCustomerPhone" type="tel" required
+        maxlength="20" placeholder="+998 90 123 45 67">
+
+      <label for="loanProduct">Mahsulot</label>
+      <select id="loanProduct" required>
+        <option value="">Mahsulotni tanlang</option>
+      </select>
+
+      <label for="loanQuantity">Nechta dona?</label>
+      <input id="loanQuantity" type="number" min="1"
+        step="1" value="1" required>
+
+      <label for="loanNote">Izoh</label>
+      <textarea id="loanNote" maxlength="300"
+        placeholder="Qo‘shimcha ma’lumot..."></textarea>
+
+      <button class="primary-btn full-btn" type="submit">
+        Qarzga berish
+      </button>
+    </form>
+
+    <h3 class="admin-list-title">Qarzlar ro‘yxati</h3>
+
+    <div class="search-box admin-search">
+      <span>⌕</span>
+      <input id="loanSearch" type="search"
+        placeholder="Ism, telefon yoki mahsulot...">
+    </div>
+
+    <div id="adminLoanList"></div>
+  </section>
+
+</div>
+
   </div>
 </div>
 
