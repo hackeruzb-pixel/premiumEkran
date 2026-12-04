@@ -2464,3 +2464,535 @@ select {
     transition: none !important;
   }
 }
+
+/* ==========================================
+   TOP MARKET — ULTRA PREMIUM ADMIN HOME
+========================================== */
+
+:root {
+  --home-bg: #0a1220;
+  --home-card: #142139;
+  --home-card2: #192b47;
+  --home-border: rgba(148, 174, 220, .13);
+  --home-blue: #5795ff;
+  --home-cyan: #45d5e8;
+  --home-green: #2bd49a;
+  --home-orange: #ffbd59;
+  --home-red: #ff6d85;
+  --home-white: #f4f7ff;
+  --home-muted: #91a3c0;
+}
+
+/* HOME PAGE */
+.admin-page[data-admin-page="home"],
+.admin-page#home {
+  color: var(--home-white);
+}
+
+.admin-page.active {
+  animation: homeFade .35s ease;
+}
+
+@keyframes homeFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* HOME HEADING */
+.admin-page .admin-section-heading {
+  margin: 12px 0 25px;
+}
+
+.admin-page .admin-section-heading h3 {
+  font-size: 27px !important;
+  font-weight: 900 !important;
+  letter-spacing: -1px;
+  color: #f5f8ff !important;
+}
+
+.admin-page .admin-section-heading p {
+  color: var(--home-muted) !important;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* DETAILED STATISTICS */
+#homeDetailedStats {
+  margin-top: 20px;
+  color: var(--home-white);
+}
+
+.home-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin: 20px 0 28px;
+}
+
+.home-stat-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 145px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 15px;
+  background:
+    linear-gradient(145deg, #1a2d4c, #111e33);
+  border: 1px solid var(--home-border);
+  border-radius: 19px;
+  box-shadow: 0 10px 30px #0002;
+  transition: .25s ease;
+}
+
+.home-stat-card::after {
+  content: "";
+  position: absolute;
+  width: 125px;
+  height: 125px;
+  right: -45px;
+  top: -48px;
+  border-radius: 50%;
+  background: #5795ff12;
+  pointer-events: none;
+}
+
+.home-stat-card:hover {
+  transform: translateY(-5px);
+  border-color: #5795ff70;
+  box-shadow: 0 15px 35px #0004;
+}
+
+.home-stat-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.home-stat-card small {
+  color: var(--home-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.home-stat-card strong {
+  display: block;
+  color: var(--home-white);
+  font-size: clamp(20px, 2vw, 27px);
+  font-weight: 900;
+  letter-spacing: -.8px;
+  overflow-wrap: anywhere;
+}
+
+.home-stat-card:nth-child(4n + 1) strong {
+  color: var(--home-blue);
+}
+
+.home-stat-card:nth-child(4n + 2) strong {
+  color: var(--home-green);
+}
+
+.home-stat-card:nth-child(4n + 3) strong {
+  color: var(--home-orange);
+}
+
+.home-stat-card:nth-child(4n) strong {
+  color: var(--home-cyan);
+}
+
+/* HOME PANELS */
+.home-stat-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.home-stat-panel {
+  min-width: 0;
+  padding: 22px;
+  background: linear-gradient(145deg, #172943, #111d31);
+  border: 1px solid var(--home-border);
+  border-radius: 19px;
+  box-shadow: 0 10px 30px #0002;
+}
+
+.home-stat-panel h3 {
+  margin: 0 0 18px !important;
+  padding-bottom: 15px;
+  color: var(--home-white) !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  border-bottom: 1px solid var(--home-border);
+}
+
+.home-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(148, 174, 220, .08);
+  color: #dce7fa;
+  font-size: 12px;
+}
+
+.home-stat-row:last-child {
+  border-bottom: 0;
+}
+
+.home-stat-row b {
+  color: var(--home-blue);
+  font-weight: 800;
+  text-align: right;
+}
+
+/* HOME INFO CARDS */
+.admin-home-info {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-home-info > div {
+  min-height: 165px;
+  padding: 23px;
+  background:
+    radial-gradient(circle at top right, #438dff20, transparent 55%),
+    linear-gradient(145deg, #192d4b, #111e33);
+  border: 1px solid var(--home-border);
+  border-radius: 19px;
+  box-shadow: 0 10px 30px #0002;
+  transition: .25s ease;
+}
+
+.admin-home-info > div:hover {
+  transform: translateY(-5px);
+  border-color: #5795ff80;
+  box-shadow: 0 16px 35px #0004;
+}
+
+.admin-home-info span {
+  width: 47px;
+  height: 47px;
+  background: #5795ff20;
+  border: 1px solid #5795ff25;
+  border-radius: 15px;
+}
+
+.admin-home-info b {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+/* NAVIGATION */
+.admin-nav {
+  background: #101c30;
+  border: 1px solid var(--home-border);
+  border-radius: 17px;
+  padding: 7px;
+  gap: 8px;
+}
+
+.admin-tab {
+  border-radius: 12px;
+  min-height: 46px;
+  color: #a8b9d3;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.admin-tab:hover {
+  background: #203653;
+  color: white;
+}
+
+.admin-tab.active {
+  background: linear-gradient(120deg, #5795ff, #2862e9);
+  color: white;
+  box-shadow: 0 6px 20px #2862e955;
+}
+
+/* INPUTS */
+.admin-modal input,
+.admin-modal select,
+.admin-modal textarea {
+  border-radius: 12px !important;
+  background: #0d192b !important;
+  border: 1px solid #304565 !important;
+  color: #f4f7ff !important;
+}
+
+.admin-modal input:focus,
+.admin-modal select:focus,
+.admin-modal textarea:focus {
+  border-color: var(--home-blue) !important;
+  box-shadow: 0 0 0 4px #5795ff20 !important;
+}
+
+/* BUTTONS */
+.admin-modal button {
+  border-radius: 11px;
+  transition: .2s ease;
+}
+
+.admin-modal .primary-btn {
+  background: linear-gradient(120deg, #5795ff, #2862e9) !important;
+  box-shadow: 0 7px 20px #2862e944;
+}
+
+.admin-modal .primary-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+/* PRODUCT / ORDER / LOAN CARDS */
+#adminProductList .admin-product,
+#adminOrderList .admin-order,
+#adminLoanList .admin-product {
+  background: linear-gradient(145deg, #192b47, #111e33) !important;
+  border: 1px solid var(--home-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 7px 22px #0002;
+  transition: .22s;
+}
+
+#adminProductList .admin-product:hover,
+#adminOrderList .admin-order:hover,
+#adminLoanList .admin-product:hover {
+  transform: translateY(-3px);
+  border-color: #5795ff75 !important;
+}
+
+/* SCROLLBAR */
+.admin-modal {
+  scrollbar-width: thin;
+  scrollbar-color: #385780 #0b1422;
+}
+
+.admin-modal::-webkit-scrollbar {
+  width: 7px;
+}
+
+.admin-modal::-webkit-scrollbar-thumb {
+  background: #385780;
+  border-radius: 20px;
+}
+
+/* MOBILE */
+@media (max-width: 900px) {
+  .home-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-home-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .home-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .home-stat-card {
+    min-height: 115px;
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .home-stat-card strong {
+    font-size: 19px;
+  }
+
+  .home-stat-card small {
+    font-size: 10px;
+  }
+
+  .home-stat-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .home-stat-panel {
+    padding: 16px;
+  }
+
+  .admin-home-info {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-page .admin-section-heading h3 {
+    font-size: 23px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-modal *,
+  .admin-modal *::before,
+  .admin-modal *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================
+   TOP MARKET — TEXT VISIBILITY FIX
+   PREMIUM WHITE TYPOGRAPHY
+========================================== */
+
+/* Asosiy matn */
+.admin-page,
+.admin-page * {
+  color: #f1f5f9;
+}
+
+/* Sarlavhalar */
+.admin-page h1,
+.admin-page h2,
+.admin-page h3,
+.admin-page h4,
+.admin-page h5,
+.admin-page h6 {
+  color: #ffffff !important;
+  font-weight: 800;
+}
+
+/* Oddiy matnlar */
+.admin-page p,
+.admin-page span,
+.admin-page label,
+.admin-page small,
+.admin-page li {
+  color: #dbe7f7;
+}
+
+/* Statistik kartalar */
+.home-stat-card,
+.home-stat-panel,
+.admin-home-info > div {
+  color: #ffffff !important;
+}
+
+.home-stat-card small {
+  color: #b8c9df !important;
+}
+
+.home-stat-card strong {
+  color: #ffffff !important;
+}
+
+/* Statistik rangli raqamlar */
+.home-stat-card:nth-child(4n + 1) strong { color: #70a7ff !important; }
+.home-stat-card:nth-child(4n + 2) strong { color: #43e6ad !important; }
+.home-stat-card:nth-child(4n + 3) strong { color: #ffd078 !important; }
+.home-stat-card:nth-child(4n) strong { color: #55deef !important; }
+
+/* Statistik qatorlar */
+.home-stat-row {
+  color: #e2eaf6 !important;
+}
+
+.home-stat-row b {
+  color: #79aaff !important;
+}
+
+/* Input, select, textarea */
+.admin-page input,
+.admin-page select,
+.admin-page textarea {
+  color: #ffffff !important;
+  background: #0d192b !important;
+  border-color: #344967 !important;
+  caret-color: #60a5fa;
+}
+
+.admin-page input::placeholder,
+.admin-page textarea::placeholder {
+  color: #91a3bc !important;
+  opacity: 1;
+}
+
+.admin-page select option {
+  color: #ffffff !important;
+  background: #142139 !important;
+}
+
+/* Navigatsiya */
+.admin-nav,
+.admin-tab {
+  color: #dbeafe !important;
+}
+
+.admin-tab.active {
+  color: #ffffff !important;
+}
+
+/* Mahsulot, buyurtma, qarz kartalari */
+#adminProductList,
+#adminOrderList,
+#adminLoanList {
+  color: #f1f5f9 !important;
+}
+
+#adminProductList *,
+#adminOrderList *,
+#adminLoanList * {
+  color: #eaf2ff;
+}
+
+/* Tugmalar */
+.admin-page button {
+  color: #ffffff;
+}
+
+.admin-page button.primary-btn {
+  color: #ffffff !important;
+}
+
+/* Jadval */
+.admin-page table,
+.admin-page th,
+.admin-page td {
+  color: #eaf2ff !important;
+}
+
+.admin-page th {
+  color: #ffffff !important;
+  background: #192b47;
+}
+
+/* Modal */
+.admin-modal,
+.admin-modal * {
+  color: #f1f5f9;
+}
+
+.admin-modal input,
+.admin-modal textarea,
+.admin-modal select {
+  color: #ffffff !important;
+}
+
+/* Ikkinchi darajali yozuvlar */
+.admin-page .muted,
+.admin-page .text-muted,
+.admin-page .description {
+  color: #a9bad2 !important;
+}
+
+/* Checkbox */
+.admin-page input[type="checkbox"] {
+  accent-color: #3b82f6;
+}
+
+/* Matn tanlash */
+.admin-page ::selection {
+  color: #ffffff;
+  background: #2563eb;
+}

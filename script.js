@@ -89,10 +89,7 @@ function initAdminNavigation() {
     });
 
     document.querySelectorAll('[data-admin-page]').forEach((page) => {
-      page.classList.toggle(
-        'active',
-        page.dataset.adminPage === pageName
-      );
+      page.classList.toggle('active', page.dataset.adminPage === pageName);
     });
 
     if (pageName === 'products') {
@@ -107,9 +104,7 @@ function initAdminNavigation() {
 }
 
 function openAdminPage(pageName) {
-  const button = document.querySelector(
-    `[data-admin-tab="${pageName}"]`
-  );
+  const button = document.querySelector(`[data-admin-tab="${pageName}"]`);
 
   button?.click();
 }
@@ -117,7 +112,7 @@ function openAdminPage(pageName) {
 const productCollection = collection(db, 'products');
 const orderCollection = collection(db, 'orders');
 const loanCollection = collection(db, 'loans');
-const DEFAULT_IMAGE = "https://placehold.co/600x400?text=TOP+MARKET";
+const DEFAULT_IMAGE = 'https://placehold.co/600x400?text=TOP+MARKET';
 
 // ================================================
 // INVENTORY / ADMIN UI
@@ -308,10 +303,7 @@ function startProductsListener() {
     unsubscribeProducts();
   }
 
-  const q = query(
-    productCollection,
-    orderBy('createdAt', 'desc')
-  );
+  const q = query(productCollection, orderBy('createdAt', 'desc'));
 
   unsubscribeProducts = onSnapshot(
     q,
@@ -326,12 +318,11 @@ function startProductsListener() {
       if (isAdmin) {
         renderAdmin();
         renderLoanProducts();
-
       }
     },
     (error) => {
       showError(error, 'Mahsulotlarni yuklashda xatolik.');
-    }
+    },
   );
 }
 
@@ -352,14 +343,9 @@ function renderProducts() {
 
   const filtered = products.filter((product) => {
     const categoryMatch =
-      activeCategory === 'Barchasi' ||
-      product.category === activeCategory;
+      activeCategory === 'Barchasi' || product.category === activeCategory;
 
-    const searchable = [
-      product.name,
-      product.category,
-      product.description
-    ]
+    const searchable = [product.name, product.category, product.description]
       .join(' ')
       .toLowerCase();
 
@@ -370,12 +356,13 @@ function renderProducts() {
     heroCount.textContent = products.length;
   }
 
-  productGrid.innerHTML = filtered.map((product) => {
-    const stock = getStock(product);
+  productGrid.innerHTML = filtered
+    .map((product) => {
+      const stock = getStock(product);
 
-    const image = safeURL(product.image) || DEFAULT_IMAGE;
+      const image = safeURL(product.image) || DEFAULT_IMAGE;
 
-    const imageHTML = `
+      const imageHTML = `
       <img
         src="${escapeHTML(image)}"
         alt="${escapeHTML(product.name || 'TOP MARKET')}"
@@ -384,7 +371,7 @@ function renderProducts() {
       >
     `;
 
-    return `
+      return `
       <article class="product-card">
 
         <div class="product-image">
@@ -404,9 +391,7 @@ function renderProducts() {
           </p>
 
           <small class="product-stock">
-            ${stock > 0
-              ? `Mavjud: ${stock} dona`
-              : 'Sotuvda mavjud emas'}
+            ${stock > 0 ? `Mavjud: ${stock} dona` : 'Sotuvda mavjud emas'}
           </small>
 
           <div class="product-bottom">
@@ -427,7 +412,8 @@ function renderProducts() {
         </div>
       </article>
     `;
-  }).join('');
+    })
+    .join('');
 
   if (emptyState) {
     emptyState.classList.toggle('hidden', filtered.length > 0);
@@ -834,7 +820,6 @@ $('#adminLoginForm').addEventListener('submit', async (event) => {
 
     $('#adminDashboard').classList.remove('hidden');
 
-
     showToast('Admin panelga xush kelibsiz!');
   } catch (error) {
     console.error(error);
@@ -875,8 +860,10 @@ onAuthStateChanged(auth, (user) => {
   if (isAdmin) {
     $('#adminLogin').classList.add('hidden');
     $('#adminDashboard').classList.remove('hidden');
-initAdminNavigation();
-openAdminPage('home');
+    initAdminNavigation();
+    openAdminPage('home');
+    ensureHomeDashboardUI();
+    updateHomeDashboard();
     startOrdersListener();
     startLoansListener();
 
@@ -945,7 +932,7 @@ $('#productForm').addEventListener('submit', async (event) => {
     stock: $('#productStock'),
     image: $('#productImage'),
     description: $('#productDescription'),
-    file: $('#productFile')
+    file: $('#productFile'),
   };
 
   // Faqat zarur HTML elementlari tekshiriladi.
@@ -955,7 +942,7 @@ $('#productForm').addEventListener('submit', async (event) => {
     'category',
     'price',
     'stock',
-    'description'
+    'description',
   ];
 
   const missing = requiredFields.filter((key) => !fields[key]);
@@ -996,47 +983,39 @@ $('#productForm').addEventListener('submit', async (event) => {
     return;
   }
 
-const productData = {
-  name,
-  category,
-  price,
-  stock,
-  image: safeURL(imageRaw) || DEFAULT_IMAGE,
-  description,
-  updatedAt: serverTimestamp()
-};
+  const productData = {
+    name,
+    category,
+    price,
+    stock,
+    image: safeURL(imageRaw) || DEFAULT_IMAGE,
+    description,
+    updatedAt: serverTimestamp(),
+  };
   button.disabled = true;
   button.textContent = 'Saqlanmoqda...';
 
   try {
     if (id) {
-      await setDoc(
-        doc(db, 'products', id),
-        productData,
-        { merge: true }
-      );
+      await setDoc(doc(db, 'products', id), productData, { merge: true });
 
       showToast('Mahsulot yangilandi!');
     } else {
       await addDoc(productCollection, {
         ...productData,
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
       });
 
       showToast('Yangi mahsulot qo‘shildi!');
     }
 
     resetProductForm();
-
   } catch (error) {
     showError(error, 'Mahsulotni saqlab bo‘lmadi.');
-
   } finally {
     button.disabled = false;
 
-    button.textContent = id
-      ? 'O‘zgarishlarni saqlash'
-      : 'Mahsulotni saqlash';
+    button.textContent = id ? 'O‘zgarishlarni saqlash' : 'Mahsulotni saqlash';
   }
 });
 
@@ -1055,9 +1034,7 @@ $('#adminProductList').addEventListener('click', async (event) => {
 
   // MAHSULOTNI TAHRIRLASH
   if (editButton) {
-    const product = products.find(
-      (p) => p.id === editButton.dataset.edit
-    );
+    const product = products.find((p) => p.id === editButton.dataset.edit);
 
     if (!product) return;
 
@@ -1073,9 +1050,7 @@ $('#adminProductList').addEventListener('click', async (event) => {
 
     if ($('#productImage')) {
       $('#productImage').value =
-        product.image === DEFAULT_IMAGE
-          ? ''
-          : (product.image || '');
+        product.image === DEFAULT_IMAGE ? '' : product.image || '';
     }
 
     updateStockValuePreview();
@@ -1085,7 +1060,7 @@ $('#adminProductList').addEventListener('click', async (event) => {
     $('#cancelEdit').classList.remove('hidden');
 
     $('#productForm').scrollIntoView({
-      behavior: 'smooth'
+      behavior: 'smooth',
     });
 
     return;
@@ -1098,16 +1073,14 @@ $('#adminProductList').addEventListener('click', async (event) => {
     const product = products.find((p) => p.id === id);
 
     if (!product) return;
-const hasActiveLoan = loans.some(
-  (loan) =>
-    loan.productId === id &&
-    loan.status === 'Qarzda'
-);
+    const hasActiveLoan = loans.some(
+      (loan) => loan.productId === id && loan.status === 'Qarzda',
+    );
 
-if (hasActiveLoan) {
-  showToast('Bu mahsulot qarzda. Avval qaytarilishini kuting.');
-  return;
-}
+    if (hasActiveLoan) {
+      showToast('Bu mahsulot qarzda. Avval qaytarilishini kuting.');
+      return;
+    }
     if (!confirm(`"${product.name}" mahsulotini o‘chirasizmi?`)) {
       return;
     }
@@ -1129,41 +1102,172 @@ if (hasActiveLoan) {
 // ================================================
 // LOANS — PRODUCT SELECT
 // ================================================
+// ================================================
+// LOANS — PRODUCT SELECT
+// ================================================
 
 function renderLoanProducts() {
   const select = $('#loanProduct');
-
   if (!select) return;
 
   const selected = select.value;
 
-  const available = products.filter(
-    (product) => getStock(product) > 0
-  );
+  const available = products.filter((product) => getStock(product) > 0);
 
   select.innerHTML = `
     <option value="">Mahsulotni tanlang</option>
-    ${available.map((product) => `
+    ${available
+      .map(
+        (product) => `
       <option value="${escapeHTML(product.id)}">
         ${escapeHTML(product.name)}
         — ${getStock(product)} dona
       </option>
-    `).join('')}
+    `,
+      )
+      .join('')}
   `;
 
   if (available.some((p) => p.id === selected)) {
     select.value = selected;
   }
+
+  updateLoanAgreedPriceDefault();
 }
 
+// ================================================
+// LOANS — AGREED PRICE FIELD
+// ================================================
 
+function ensureLoanAgreedPriceUI() {
+  const form = $('#loanForm');
+
+  if (!form || $('#loanAgreedPrice')) return;
+
+  const noteField = $('#loanNote');
+
+  const wrapper = document.createElement('label');
+
+  wrapper.className = 'form-group';
+
+  wrapper.style.cssText = `
+    display:block;
+    margin:12px 0;
+  `;
+
+  wrapper.innerHTML = `
+    <span style="
+      display:block;
+      margin-bottom:6px;
+      font-weight:600;
+    ">
+      Kelishilgan narx (1 dona uchun)
+    </span>
+
+    <input
+      id="loanAgreedPrice"
+      name="agreedPrice"
+      type="number"
+      min="1"
+      step="1"
+      inputmode="numeric"
+      placeholder="Masalan: 70000"
+      required
+      style="
+        width:100%;
+        box-sizing:border-box;
+      "
+    >
+
+    <small style="
+      display:block;
+      margin-top:5px;
+      opacity:.75;
+    ">
+      Mijoz bilan kelishilgan narxni kiriting.
+    </small>
+
+    <div
+      id="loanAgreedPricePreview"
+      style="margin-top:8px;font-weight:600;"
+    ></div>
+  `;
+
+  if (noteField) {
+    const parent = noteField.closest('label, .form-group');
+
+    if (parent) {
+      parent.before(wrapper);
+    } else {
+      noteField.before(wrapper);
+    }
+  } else {
+    form.appendChild(wrapper);
+  }
+
+  $('#loanProduct')?.addEventListener('change', () => {
+    updateLoanAgreedPriceDefault(true);
+  });
+
+  $('#loanQuantity')?.addEventListener('input', updateLoanAgreedPricePreview);
+
+  $('#loanAgreedPrice')?.addEventListener(
+    'input',
+    updateLoanAgreedPricePreview,
+  );
+}
+
+function updateLoanAgreedPriceDefault(force = false) {
+  const input = $('#loanAgreedPrice');
+  const productId = $('#loanProduct')?.value;
+
+  if (!input || !productId) return;
+
+  const product = products.find((item) => item.id === productId);
+
+  if (!product) return;
+
+  if (force || input.value === '') {
+    input.value = Math.max(0, Number(product.price) || 0);
+  }
+
+  updateLoanAgreedPricePreview();
+}
+
+function updateLoanAgreedPricePreview() {
+  const preview = $('#loanAgreedPricePreview');
+  const input = $('#loanAgreedPrice');
+
+  if (!preview || !input) return;
+
+  const quantity = Math.max(
+    1,
+    Math.floor(Number($('#loanQuantity')?.value) || 1),
+  );
+
+  const agreedPrice = Math.max(0, Number(input.value) || 0);
+
+  const product = products.find((item) => item.id === $('#loanProduct')?.value);
+
+  const originalPrice = Number(product?.price) || 0;
+
+  const total = agreedPrice * quantity;
+
+  preview.textContent = product
+    ? `Asl narx: ${formatPrice(originalPrice)} · Kelishilgan jami: ${formatPrice(total)}`
+    : `Kelishilgan jami: ${formatPrice(total)}`;
+}
+
+// Sahifa ochilganda maydonni qo‘shish
+ensureLoanAgreedPriceUI();
+// ================================================
 // ================================================
 // LOANS — CREATE
 // ================================================
 
 $('#loanForm')?.addEventListener('submit', async (event) => {
   event.preventDefault();
-
+  const form = event.currentTarget;
   if (!isAdmin || !currentUser) {
     showToast('Admin huquqi kerak.');
     return;
@@ -1173,6 +1277,8 @@ $('#loanForm')?.addEventListener('submit', async (event) => {
   const phone = $('#loanCustomerPhone').value.trim();
   const productId = $('#loanProduct').value;
   const quantity = Number($('#loanQuantity').value);
+  const agreedPriceInput = $('#loanAgreedPrice');
+  const agreedPrice = Number(agreedPriceInput?.value);
   const note = $('#loanNote').value.trim();
 
   if (!name || !phone || !productId) {
@@ -1185,9 +1291,13 @@ $('#loanForm')?.addEventListener('submit', async (event) => {
     return;
   }
 
-  const button = event.currentTarget.querySelector(
-    'button[type="submit"]'
-  );
+  if (!agreedPriceInput || !Number.isFinite(agreedPrice) || agreedPrice <= 0) {
+    showToast('Kelishilgan narxni to‘g‘ri kiriting.');
+    agreedPriceInput?.focus();
+    return;
+  }
+
+  const button = event.currentTarget.querySelector('button[type="submit"]');
 
   button.disabled = true;
   button.textContent = 'Saqlanmoqda...';
@@ -1196,63 +1306,78 @@ $('#loanForm')?.addEventListener('submit', async (event) => {
     const productRef = doc(db, 'products', productId);
     const loanRef = doc(loanCollection);
 
-  
-await runTransaction(db, async (transaction) => {
-  const productSnapshot = await transaction.get(productRef);
+    await runTransaction(db, async (transaction) => {
+      const productSnapshot = await transaction.get(productRef);
 
-  if (!productSnapshot.exists()) {
-    throw new Error('Mahsulot topilmadi.');
-  }
+      if (!productSnapshot.exists()) {
+        throw new Error('Mahsulot topilmadi.');
+      }
 
-  const product = productSnapshot.data();
-  const stock = getStock(product);
+      const product = productSnapshot.data();
+      const stock = getStock(product);
 
-  if (stock < quantity) {
-    throw new Error(`Faqat ${stock} dona mahsulot mavjud.`);
-  }
+      if (stock < quantity) {
+        throw new Error(`Faqat ${stock} dona mahsulot mavjud.`);
+      }
 
-  const unitPrice = Number(product.price) || 0;
-  const totalAmount = unitPrice * quantity;
+      // Mahsulotning asl narxi
+      const originalPrice = Number(product.price) || 0;
 
-  transaction.update(productRef, {
-    stock: stock - quantity,
-    updatedAt: serverTimestamp()
-  });
+      // Siz kiritgan kelishilgan narx
+      const unitPrice = agreedPrice;
 
-  // QARZ HUJJATINI FIRESTORE'GA SAQLASH
-  transaction.set(loanRef, {
-    customerName: name,
-    customerPhone: phone,
-    productId,
-    productName: product.name || '',
-    quantity,
-    price: unitPrice,
-    totalAmount,
-    paidAmount: 0,
-    remainingAmount: totalAmount,
-    paymentStatus: 'Ochiq',
-    payments: [],
-    note,
-    status: 'Qarzda',
-    createdAt: serverTimestamp()
-  });
-});
+      // Jami qarz kelishilgan narx bo‘yicha
+      const totalAmount = unitPrice * quantity;
 
+      // Ombordagi mahsulot sonini kamaytirish
+      transaction.update(productRef, {
+        stock: stock - quantity,
+        updatedAt: serverTimestamp(),
+      });
 
-    event.currentTarget.reset();
+      // Qarz hujjatini saqlash
+      transaction.set(loanRef, {
+        customerName: name,
+        customerPhone: phone,
+
+        productId,
+        productName: product.name || '',
+
+        quantity,
+
+        originalPrice,
+        price: unitPrice,
+
+        totalAmount,
+        paidAmount: 0,
+        remainingAmount: totalAmount,
+
+        paymentStatus: 'Ochiq',
+        payments: [],
+
+        note,
+        status: 'Qarzda',
+
+        createdAt: serverTimestamp(),
+      });
+    });
+
+    form.reset();
+
     $('#loanQuantity').value = 1;
 
     showToast('Mahsulot qarzga berildi!');
 
+    updateLoanAgreedPricePreview();
   } catch (error) {
     console.error(error);
+
     showToast(error.message || 'Xatolik yuz berdi.');
   } finally {
     button.disabled = false;
     button.textContent = 'Qarzga berish';
   }
 });
-
 
 // ================================================
 // LOANS — LISTENER
@@ -1265,24 +1390,26 @@ function startLoansListener() {
     unsubscribeLoans();
   }
 
-  const q = query(
-    loanCollection,
-    orderBy('createdAt', 'desc')
-  );
+  const q = query(loanCollection, orderBy('createdAt', 'desc'));
 
   unsubscribeLoans = onSnapshot(
     q,
-    (snapshot) => {
-      loans = snapshot.docs.map((item) => ({
-        id: item.id,
-        ...item.data()
-      }));
+   
+(snapshot) => {
+  loans = snapshot.docs.map((item) => ({
+    id: item.id,
+    ...item.data(),
+  }));
 
-      renderLoans();
-    },
+  renderLoans();
+
+  // Bosh sahifadagi qarz statistikasini ham yangilash
+  updateHomeDashboard();
+},
+
     (error) => {
       showError(error, 'Qarzlar yuklanmadi.');
-    }
+    },
   );
 }
 
@@ -1359,13 +1486,18 @@ function getLoanAmounts(loan) {
     Math.max(0, Number(loan.paidAmount) || 0)
   );
 
-  const remaining = Math.max(0, total - paid);
+  // Mahsulot qaytarilgan bo‘lsa, qarz bekor hisoblanadi.
+  const returned = loan.status === 'Qaytarildi';
+
+  const remaining = returned
+    ? 0
+    : Math.max(0, total - paid);
 
   return {
     total,
     paid,
     remaining,
-    status: remaining <= 0 ? 'Yopilgan' : 'Ochiq'
+    status: remaining <= 0 ? 'Yopilgan' : 'Ochiq',
   };
 }
 
@@ -1374,17 +1506,14 @@ function renderLoanStats() {
 
   const total = loans.reduce(
     (sum, loan) => sum + getLoanAmounts(loan).total,
-    0
+    0,
   );
 
-  const paid = loans.reduce(
-    (sum, loan) => sum + getLoanAmounts(loan).paid,
-    0
-  );
+  const paid = loans.reduce((sum, loan) => sum + getLoanAmounts(loan).paid, 0);
 
   const remaining = loans.reduce(
     (sum, loan) => sum + getLoanAmounts(loan).remaining,
-    0
+    0,
   );
 
   if ($('#loanTotalStat')) {
@@ -1423,22 +1552,17 @@ function renderLoans() {
 
   ensureLoanPaymentUI();
 
-  const search = (
-    $('#loanSearch')?.value || ''
-  ).trim().toLowerCase();
+  const search = ($('#loanSearch')?.value || '').trim().toLowerCase();
 
   const filtered = loans.filter((loan) => {
-    const text = [
-      loan.customerName,
-      loan.customerPhone,
-      loan.productName
-    ].join(' ').toLowerCase();
+    const text = [loan.customerName, loan.customerPhone, loan.productName]
+      .join(' ')
+      .toLowerCase();
 
     const amounts = getLoanAmounts(loan);
 
     const filterMatch =
-      activeLoanFilter === 'Barchasi' ||
-      amounts.status === activeLoanFilter;
+      activeLoanFilter === 'Barchasi' || amounts.status === activeLoanFilter;
 
     return text.includes(search) && filterMatch;
   });
@@ -1446,16 +1570,15 @@ function renderLoans() {
   renderLoanStats();
 
   list.innerHTML = filtered.length
-    ? filtered.map((loan) => {
-        const amounts = getLoanAmounts(loan);
+    ? filtered
+        .map((loan) => {
+          const amounts = getLoanAmounts(loan);
 
-        const returned = loan.status === 'Qaytarildi';
+          const returned = loan.status === 'Qaytarildi';
 
-        const payments = Array.isArray(loan.payments)
-          ? loan.payments
-          : [];
+          const payments = Array.isArray(loan.payments) ? loan.payments : [];
 
-        return `
+          return `
           <div class="admin-product" style="
             margin-bottom:12px;
             padding:15px;
@@ -1475,7 +1598,15 @@ function renderLoans() {
               <small>
                 Soni: ${Number(loan.quantity) || 0} dona
               </small>
+<small>
+  Asl narx:
+  ${formatPrice(loan.originalPrice ?? loan.price)}
+</small>
 
+<small style="color:#16a36a;">
+  Kelishilgan narx:
+  ${formatPrice(loan.price)} / dona
+</small>
               <small>
                 Jami qarz: ${formatPrice(amounts.total)}
               </small>
@@ -1498,22 +1629,30 @@ function renderLoans() {
                 ${returned ? 'Omborga qaytarilgan' : 'Qarzda'}
               </small>
 
-              ${loan.note
-                ? `<small>Izoh: ${escapeHTML(loan.note)}</small>`
-                : ''}
+              ${
+                loan.note ? `<small>Izoh: ${escapeHTML(loan.note)}</small>` : ''
+              }
 
-              ${payments.length ? `
+              ${
+                payments.length
+                  ? `
                 <details style="margin-top:10px;">
                   <summary>To‘lovlar tarixi (${payments.length})</summary>
 
-                  ${payments.map((payment) => `
+                  ${payments
+                    .map(
+                      (payment) => `
                     <small style="display:block;margin-top:7px;">
                       ${formatPrice(payment.amount)}
                       — ${escapeHTML(payment.date || '')}
                     </small>
-                  `).join('')}
+                  `,
+                    )
+                    .join('')}
                 </details>
-              ` : ''}
+              `
+                  : ''
+              }
 
               <div style="
                 display:flex;
@@ -1522,33 +1661,50 @@ function renderLoans() {
                 margin-top:12px;
               ">
 
-                ${amounts.remaining > 0 ? `
-                  <button
-                    class="edit-btn"
-                    data-pay-loan="${escapeHTML(loan.id)}"
-                  >
-                    💰 To‘lov qilish
-                  </button>
-                ` : `
-                  <span style="color:#16a36a;font-weight:bold;">
-                    ✓ To‘liq to‘langan
-                  </span>
-                `}
+             
+${
+  !returned && amounts.remaining > 0
+    ? `
+    <button
+      class="edit-btn"
+      data-pay-loan="${escapeHTML(loan.id)}"
+    >
+      💰 To‘lov qilish
+    </button>
+    `
+    : returned
+      ? `
+      <span style="color:#16a36a;font-weight:bold;">
+        ✓ Mahsulot qaytarilgan
+      </span>
+      `
+      : `
+      <span style="color:#16a36a;font-weight:bold;">
+        ✓ To‘liq to‘langan
+      </span>
+      `
+}
 
-                ${!returned ? `
+
+                ${
+                  !returned
+                    ? `
                   <button
                     class="edit-btn"
                     data-return-loan="${escapeHTML(loan.id)}"
                   >
                     Qaytarildi
                   </button>
-                ` : ''}
+                `
+                    : ''
+                }
               </div>
 
             </div>
           </div>
         `;
-      }).join('')
+        })
+        .join('')
     : '<p class="form-note">Qarzlar topilmadi.</p>';
 }
 // ================================================
@@ -1566,12 +1722,13 @@ $('#adminLoanList')?.addEventListener('click', async (event) => {
 
   if (!button || !isAdmin || !currentUser) return;
 
-  const loan = loans.find(
-    (item) => item.id === button.dataset.payLoan
-  );
+  const loan = loans.find((item) => item.id === button.dataset.payLoan);
 
   if (!loan) return;
-
+if (loan.status === 'Qaytarildi') {
+  showToast('Bu mahsulot qaytarilgan. To‘lov qabul qilinmaydi.');
+  return;
+}
   const amounts = getLoanAmounts(loan);
 
   if (amounts.remaining <= 0) {
@@ -1581,10 +1738,10 @@ $('#adminLoanList')?.addEventListener('click', async (event) => {
 
   const input = prompt(
     `Mijoz: ${loan.customerName}\n` +
-    `Jami qarz: ${formatPrice(amounts.total)}\n` +
-    `To‘langan: ${formatPrice(amounts.paid)}\n` +
-    `Qolgan: ${formatPrice(amounts.remaining)}\n\n` +
-    `To‘lov summasini kiriting:`
+      `Jami qarz: ${formatPrice(amounts.total)}\n` +
+      `To‘langan: ${formatPrice(amounts.paid)}\n` +
+      `Qolgan: ${formatPrice(amounts.remaining)}\n\n` +
+      `To‘lov summasini kiriting:`,
   );
 
   if (input === null) return;
@@ -1621,19 +1778,14 @@ $('#adminLoanList')?.addEventListener('click', async (event) => {
 
       const newPaid = currentAmounts.paid + payment;
 
-      const newRemaining = Math.max(
-        0,
-        currentAmounts.total - newPaid
-      );
+      const newRemaining = Math.max(0, currentAmounts.total - newPaid);
 
-      const payments = Array.isArray(current.payments)
-        ? current.payments
-        : [];
+      const payments = Array.isArray(current.payments) ? current.payments : [];
 
       payments.push({
         amount: payment,
         date: new Date().toLocaleString('uz-UZ'),
-        adminUid: currentUser.uid
+        adminUid: currentUser.uid,
       });
 
       transaction.update(loanRef, {
@@ -1641,17 +1793,14 @@ $('#adminLoanList')?.addEventListener('click', async (event) => {
         paidAmount: newPaid,
         remainingAmount: newRemaining,
 
-        paymentStatus: newRemaining <= 0
-          ? 'Yopilgan'
-          : 'Ochiq',
+        paymentStatus: newRemaining <= 0 ? 'Yopilgan' : 'Ochiq',
 
         payments,
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
       });
     });
 
     showToast('To‘lov muvaffaqiyatli saqlandi!');
-
   } catch (error) {
     console.error(error);
     showToast(error.message || 'To‘lovni saqlab bo‘lmadi.');
@@ -1668,15 +1817,16 @@ $('#adminLoanList')?.addEventListener('click', async (event) => {
 
   if (!button || !isAdmin) return;
 
-  const loan = loans.find(
-    (item) => item.id === button.dataset.returnLoan
-  );
+  const loan = loans.find((item) => item.id === button.dataset.returnLoan);
 
   if (!loan || loan.status === 'Qaytarildi') return;
 
-  if (!confirm(
-    `${loan.customerName} qaytargan ${loan.quantity} dona mahsulotni omborga qo‘shasizmi?`
-  )) return;
+  if (
+    !confirm(
+      `${loan.customerName} qaytargan ${loan.quantity} dona mahsulotni omborga qo‘shasizmi?`,
+    )
+  )
+    return;
 
   button.disabled = true;
 
@@ -1707,13 +1857,18 @@ $('#adminLoanList')?.addEventListener('click', async (event) => {
 
       transaction.update(productRef, {
         stock: stock + Number(currentLoan.quantity || 0),
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
       });
 
-      transaction.update(loanRef, {
-        status: 'Qaytarildi',
-        returnedAt: serverTimestamp()
-      });
+     
+transaction.update(loanRef, {
+  status: 'Qaytarildi',
+  paymentStatus: 'Yopilgan',
+  remainingAmount: 0,
+  returnedAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+});
+
     });
 
     showToast('Mahsulot omborga qaytarildi!');
@@ -1752,6 +1907,446 @@ function startOrdersListener() {
 }
 
 // ================================================
+// TOP MARKET — HOME DASHBOARD STATISTICS
+// ================================================
+
+function ensureHomeDashboardUI() {
+  const home = document.querySelector('[data-admin-page="home"]');
+
+  if (!home || document.querySelector('#homeDetailedStats')) return;
+
+  const section = document.createElement('section');
+  section.id = 'homeDetailedStats';
+
+  section.innerHTML = `
+    <div class="home-dashboard-heading">
+      <h2>Boshqaruv paneli</h2>
+      <p>TOP MARKET — do‘koningizning batafsil hisoboti</p>
+    </div>
+
+    <div class="home-stat-grid">
+      <div class="home-stat-card">
+        <span>📦 Jami mahsulotlar</span>
+        <b id="homeProductCount">0</b>
+        <small>Mahsulot turlari</small>
+      </div>
+      <div class="home-stat-card">
+        <span>🏬 Ombordagi mahsulotlar</span>
+        <b id="homeStockCount">0</b>
+        <small>Dona mahsulot</small>
+      </div>
+      <div class="home-stat-card">
+        <span>💰 Ombor qiymati</span>
+        <b id="homeStockValue">0 so‘m</b>
+        <small>Joriy narxlar bo‘yicha</small>
+      </div>
+      <div class="home-stat-card">
+        <span>🛒 Jami buyurtmalar</span>
+        <b id="homeOrderCount">0</b>
+        <small id="homeTodayOrders">Bugun: 0 ta</small>
+      </div>
+      <div class="home-stat-card">
+        <span>💳 Buyurtmalar summasi</span>
+        <b id="homeOrderRevenue">0 so‘m</b>
+        <small id="homeMonthRevenue">Bu oy: 0 so‘m</small>
+      </div>
+      <div class="home-stat-card">
+        <span>🆕 Yangi buyurtmalar</span>
+        <b id="homeNewOrders">0</b>
+        <small>Yangi holatdagi buyurtmalar</small>
+      </div>
+      <div class="home-stat-card">
+        <span>📉 Kam qolgan mahsulotlar</span>
+        <b id="homeLowStock">0</b>
+        <small>3 dona yoki undan kam</small>
+      </div>
+      <div class="home-stat-card">
+        <span>🚫 Tugagan mahsulotlar</span>
+        <b id="homeOutStock">0</b>
+        <small>Omborda qolmagan</small>
+      </div>
+      <div class="home-stat-card">
+        <span>📒 Jami qarz</span>
+        <b id="homeLoanTotal">0 so‘m</b>
+        <small id="homeLoanCount">0 ta qarz yozuvi</small>
+      </div>
+      <div class="home-stat-card">
+        <span>✅ Qarzdan to‘langan</span>
+        <b id="homeLoanPaid">0 so‘m</b>
+        <small>Jami to‘lovlar</small>
+      </div>
+      <div class="home-stat-card">
+        <span>⏳ Qolgan qarz</span>
+        <b id="homeLoanRemaining">0 so‘m</b>
+        <small id="homeOpenLoans">0 ta ochiq qarz</small>
+      </div>
+    </div>
+
+    <div class="home-stat-panels">
+      <div class="home-stat-panel">
+        <h3>🏆 Eng ko‘p sotilgan mahsulotlar</h3>
+        <div id="homeTopProducts">
+          <p>Hozircha ma’lumot yo‘q.</p>
+        </div>
+      </div>
+      <div class="home-stat-panel">
+        <h3>🕒 Oxirgi buyurtmalar</h3>
+        <div id="homeRecentOrders">
+          <p>Hozircha buyurtmalar yo‘q.</p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    #homeDetailedStats {
+      width: 100%;
+      margin-bottom: 25px;
+      color: #eaf1ff;
+    }
+
+    #homeDetailedStats .home-dashboard-heading {
+      margin-bottom: 22px;
+    }
+
+    #homeDetailedStats .home-dashboard-heading h2 {
+      margin: 0 0 6px;
+      color: #f1f6ff;
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    #homeDetailedStats .home-dashboard-heading p {
+      margin: 0;
+      color: #9aabc5;
+      font-size: 13px;
+    }
+
+    #homeDetailedStats .home-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    #homeDetailedStats .home-stat-card {
+      min-width: 0;
+      padding: 19px;
+      border: 1px solid rgba(130,160,210,.17);
+      border-radius: 17px;
+      background: linear-gradient(145deg, #172943, #101d32);
+      box-shadow: 0 8px 24px rgba(0,0,0,.16);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: .2s ease;
+    }
+
+    #homeDetailedStats .home-stat-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(77,145,255,.45);
+      box-shadow: 0 12px 28px rgba(0,0,0,.23);
+    }
+
+    #homeDetailedStats .home-stat-card span {
+      color: #b8c8df;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 1;
+    }
+
+    #homeDetailedStats .home-stat-card b {
+      color: #ffffff;
+      font-size: clamp(19px, 2vw, 26px);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    #homeDetailedStats .home-stat-card small {
+      color: #91a5c2;
+      font-size: 12px;
+      opacity: 1;
+    }
+
+    #homeDetailedStats .home-stat-panels {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 15px;
+      margin-top: 19px;
+    }
+
+    #homeDetailedStats .home-stat-panel {
+      padding: 20px;
+      border: 1px solid rgba(130,160,210,.17);
+      border-radius: 17px;
+      background: #14243b;
+      box-shadow: 0 8px 24px rgba(0,0,0,.15);
+      min-width: 0;
+    }
+
+    #homeDetailedStats .home-stat-panel h3 {
+      color: #f1f6ff;
+      font-size: 16px;
+      font-weight: 750;
+      margin: 0 0 15px;
+    }
+
+    #homeDetailedStats .home-stat-panel p {
+      color: #a9bad2;
+    }
+
+    #homeDetailedStats .home-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(130,160,210,.13);
+      color: #c5d2e5;
+      font-size: 13px;
+    }
+
+    #homeDetailedStats .home-stat-row:last-child {
+      border-bottom: 0;
+    }
+
+    #homeDetailedStats .home-stat-row b {
+      color: #ffffff;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    @media(max-width: 480px) {
+      #homeDetailedStats .home-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      #homeDetailedStats .home-stat-card {
+        padding: 12px;
+      }
+
+      #homeDetailedStats .home-stat-card span {
+        font-size: 11px;
+      }
+
+      #homeDetailedStats .home-stat-card b {
+        font-size: 16px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+  home.prepend(section);
+}
+
+
+function getOrderDate(order) {
+  const value = order.createdAt;
+
+  if (!value) return null;
+
+  if (typeof value.toDate === 'function') {
+    return value.toDate();
+  }
+
+  if (value.seconds) {
+    return new Date(value.seconds * 1000);
+  }
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function setHomeStat(id, value) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.textContent = value;
+  }
+}
+
+function updateHomeDashboard() {
+  if (!isAdmin) return;
+
+  ensureHomeDashboardUI();
+
+  if (!document.querySelector('#homeDetailedStats')) return;
+
+  const now = new Date();
+
+  const todayOrders = orders.filter((order) => {
+    const date = getOrderDate(order);
+
+    return (
+      date &&
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate()
+    );
+  });
+
+  const monthOrders = orders.filter((order) => {
+    const date = getOrderDate(order);
+
+    return (
+      date &&
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth() &&
+      order.status !== 'Bekor qilindi'
+    );
+  });
+
+  const validOrders = orders.filter(
+    (order) => order.status !== 'Bekor qilindi',
+  );
+
+  const totalStock = products.reduce(
+    (sum, product) => sum + getStock(product),
+    0,
+  );
+
+  const stockValue = products.reduce(
+    (sum, product) => sum + (Number(product.price) || 0) * getStock(product),
+    0,
+  );
+
+  const totalRevenue = validOrders.reduce(
+    (sum, order) => sum + (Number(order.total) || 0),
+    0,
+  );
+
+  const monthRevenue = monthOrders.reduce(
+    (sum, order) => sum + (Number(order.total) || 0),
+    0,
+  );
+
+  const newOrders = orders.filter(
+    (order) => (order.status || 'Yangi') === 'Yangi',
+  ).length;
+
+  const lowStock = products.filter(
+    (product) => getStock(product) > 0 && getStock(product) <= 3,
+  ).length;
+
+  const outStock = products.filter((product) => getStock(product) === 0).length;
+
+  // QARZ STATISTIKASI
+  const loanTotal = loans.reduce(
+    (sum, loan) => sum + getLoanAmounts(loan).total,
+    0,
+  );
+
+  const loanPaid = loans.reduce(
+    (sum, loan) => sum + getLoanAmounts(loan).paid,
+    0,
+  );
+
+  const loanRemaining = loans.reduce(
+    (sum, loan) => sum + getLoanAmounts(loan).remaining,
+    0,
+  );
+
+  const openLoans = loans.filter(
+    (loan) => getLoanAmounts(loan).remaining > 0,
+  ).length;
+
+  setHomeStat('homeProductCount', products.length);
+  setHomeStat('homeStockCount', totalStock.toLocaleString('uz-UZ'));
+  setHomeStat('homeStockValue', formatPrice(stockValue));
+
+  setHomeStat('homeOrderCount', orders.length);
+  setHomeStat('homeTodayOrders', `Bugun: ${todayOrders.length} ta`);
+  setHomeStat('homeOrderRevenue', formatPrice(totalRevenue));
+  setHomeStat('homeMonthRevenue', `Bu oy: ${formatPrice(monthRevenue)}`);
+  setHomeStat('homeNewOrders', newOrders);
+
+  setHomeStat('homeLowStock', lowStock);
+  setHomeStat('homeOutStock', outStock);
+
+  setHomeStat('homeLoanTotal', formatPrice(loanTotal));
+  setHomeStat('homeLoanPaid', formatPrice(loanPaid));
+  setHomeStat('homeLoanRemaining', formatPrice(loanRemaining));
+  setHomeStat('homeLoanCount', `${loans.length} ta qarz yozuvi`);
+  setHomeStat('homeOpenLoans', `${openLoans} ta ochiq qarz`);
+
+  // ENG KO‘P SOTILGAN MAHSULOTLAR
+  const soldProducts = {};
+
+  validOrders.forEach((order) => {
+    (order.items || []).forEach((item) => {
+      const name = item.name || 'Noma’lum mahsulot';
+
+      soldProducts[name] =
+        (soldProducts[name] || 0) + Math.max(0, Number(item.quantity) || 0);
+    });
+  });
+
+  const topProducts = Object.entries(soldProducts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
+  const topContainer = $('#homeTopProducts');
+
+  if (topContainer) {
+    topContainer.innerHTML = topProducts.length
+      ? topProducts
+          .map(
+            ([name, quantity], index) => `
+          <div class="home-stat-row">
+            <span>${index + 1}. ${escapeHTML(name)}</span>
+            <b>${quantity} dona</b>
+          </div>
+        `,
+          )
+          .join('')
+      : '<p>Hozircha sotuv ma’lumoti yo‘q.</p>';
+  }
+
+  // OXIRGI BUYURTMALAR
+  const recentContainer = $('#homeRecentOrders');
+
+  if (recentContainer) {
+    const recentOrders = [...orders]
+      .sort((a, b) => {
+        return (
+          (getOrderDate(b)?.getTime() || 0) - (getOrderDate(a)?.getTime() || 0)
+        );
+      })
+      .slice(0, 5);
+
+    recentContainer.innerHTML = recentOrders.length
+      ? recentOrders
+          .map((order) => {
+            const date = getOrderDate(order);
+
+            const dateText = date
+              ? date.toLocaleString('uz-UZ')
+              : 'Sana mavjud emas';
+
+            return `
+            <div class="home-stat-row">
+              <div>
+                <b>${escapeHTML(order.name || 'Mijoz')}</b>
+                <small style="display:block;opacity:.6;margin-top:4px;">
+                  ${escapeHTML(dateText)}
+                </small>
+                <small style="display:block;opacity:.6;">
+                  ${escapeHTML(order.status || 'Yangi')}
+                </small>
+              </div>
+              <b>${formatPrice(order.total)}</b>
+            </div>
+          `;
+          })
+          .join('')
+      : '<p>Hozircha buyurtmalar yo‘q.</p>';
+  }
+}
+
+// ================================================
 // ADMIN DASHBOARD — STATISTICS
 // ================================================
 function renderAdmin() {
@@ -1762,13 +2357,12 @@ function renderAdmin() {
 
   const totalStock = products.reduce(
     (sum, product) => sum + getStock(product),
-    0
+    0,
   );
 
   const inventoryValue = products.reduce(
-    (sum, product) =>
-      sum + (Number(product.price) || 0) * getStock(product),
-    0
+    (sum, product) => sum + (Number(product.price) || 0) * getStock(product),
+    0,
   );
 
   if ($('#statProductTypes')) {
@@ -1776,32 +2370,28 @@ function renderAdmin() {
   }
 
   if ($('#statStockTotal')) {
-    $('#statStockTotal').textContent =
-      totalStock.toLocaleString('uz-UZ');
+    $('#statStockTotal').textContent = totalStock.toLocaleString('uz-UZ');
   }
 
   if ($('#statStockValue')) {
-    $('#statStockValue').textContent =
-      formatPrice(inventoryValue);
+    $('#statStockValue').textContent = formatPrice(inventoryValue);
   }
 
   // MAHSULOTLAR QIDIRUVI
-  const search = (
-    $('#adminProductSearch')?.value || ''
-  ).trim().toLowerCase();
+  const search = ($('#adminProductSearch')?.value || '').trim().toLowerCase();
 
   const filteredProducts = products.filter((product) => {
-    const text = [
-      product.name,
-      product.category,
-      product.description
-    ].join(' ').toLowerCase();
+    const text = [product.name, product.category, product.description]
+      .join(' ')
+      .toLowerCase();
 
     return text.includes(search);
   });
 
   $('#adminProductList').innerHTML = filteredProducts.length
-    ? filteredProducts.map((product) => `
+    ? filteredProducts
+        .map(
+          (product) => `
         <div class="admin-product">
           <div>
             <b>${escapeHTML(product.name)}</b>
@@ -1825,12 +2415,16 @@ function renderAdmin() {
             >O‘chirish</button>
           </div>
         </div>
-      `).join('')
+      `,
+        )
+        .join('')
     : '<p class="form-note">Mahsulot topilmadi.</p>';
 
   // BUYURTMALAR
   $('#adminOrderList').innerHTML = orders.length
-    ? orders.map((order) => `
+    ? orders
+        .map(
+          (order) => `
         <div class="admin-order">
           <div>
             <b>
@@ -1848,17 +2442,23 @@ function renderAdmin() {
             </small>
 
             <small>
-              ${(order.items || []).map((item) =>
-                `${escapeHTML(item.name)} × ${Number(item.quantity) || 1}`
-              ).join(', ')}
+              ${(order.items || [])
+                .map(
+                  (item) =>
+                    `${escapeHTML(item.name)} × ${Number(item.quantity) || 1}`,
+                )
+                .join(', ')}
             </small>
           </div>
         </div>
-      `).join('')
+      `,
+        )
+        .join('')
     : '<p class="form-note">Hozircha buyurtmalar yo‘q.</p>';
 
   renderLoanProducts();
   renderLoans();
+  updateHomeDashboard();
 }
 $('#adminProductSearch')?.addEventListener('input', renderAdmin);
 // ================================================
