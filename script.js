@@ -11,6 +11,8 @@ import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
   signOut,
+  EmailAuthProvider,
+reauthenticateWithCredential,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
 import {
@@ -20,7 +22,9 @@ import {
   getDocs,
   doc,
   setDoc,
+    updateDoc,
   deleteDoc,
+  writeBatch,
   onSnapshot,
   query,
   orderBy,
@@ -43,7 +47,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 // Firebase Authentication → Users → UID
-const ADMIN_UID = '3O3MJ9qaCpWIPft0oTvUXabomoZ2';
+const ADMIN_UID = 'YB8P6SFvvGavEKMlbACeDxFHAds1';
 
 // ================================================
 // GLOBAL STATE
@@ -74,22 +78,39 @@ const $ = (selector) => document.querySelector(selector);
 function initAdminNavigation() {
   const nav = $('#adminNav');
 
-  if (!nav || nav.dataset.ready === 'true') return;
+  if (!nav) return;
+
+  ensureSettingsUI();
+
+  if (nav.dataset.ready === 'true') return;
 
   nav.dataset.ready = 'true';
 
-  nav.addEventListener('click', (event) => {
+  nav.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-admin-tab]');
+
     if (!button) return;
 
     const pageName = button.dataset.adminTab;
+
+    if (pageName === 'settings') {
+      const unlocked = await unlockSettings();
+
+      if (!unlocked) {
+        openAdminPage('home');
+        return;
+      }
+    }
 
     document.querySelectorAll('[data-admin-tab]').forEach((item) => {
       item.classList.toggle('active', item === button);
     });
 
     document.querySelectorAll('[data-admin-page]').forEach((page) => {
-      page.classList.toggle('active', page.dataset.adminPage === pageName);
+      page.classList.toggle(
+        'active',
+        page.dataset.adminPage === pageName,
+      );
     });
 
     if (pageName === 'products') {
@@ -99,6 +120,10 @@ function initAdminNavigation() {
     if (pageName === 'loans') {
       renderLoans();
       renderLoanProducts();
+    }
+
+    if (pageName === 'settings') {
+      renderSettings();
     }
   });
 }
@@ -115,6 +140,409 @@ const loanCollection = collection(db, 'loans');
 const DEFAULT_IMAGE = 'https://placehold.co/600x400?text=TOP+MARKET';
 
 // ================================================
+// ================================================
+// TOP MARKET — SETTINGS
+// ================================================
+
+let settingsUnlocked = false;
+
+function ensureSettingsUI() {
+  const nav = $('#adminNav');
+  const dashboard = $('#adminDashboard');
+
+  if (!nav || !dashboard) return;
+
+  // Sozlamalar tugmasi
+ // Sozlamalar tugmasi
+if (!nav.querySelector('[data-admin-tab="settings"]')) {
+  const button = document.createElement('button');
+
+  button.type = 'button';
+  button.dataset.adminTab = 'settings';
+  button.className = 'settings-nav-button';
+  button.innerHTML = `
+    <span class="settings-nav-icon">⚙️</span>
+    <span>Sozlamalar</span>
+  `;
+
+  nav.appendChild(button);
+}
+
+  // Sozlamalar sahifasi
+  if (!dashboard.querySelector('[data-admin-page="settings"]')) {
+    const page = document.createElement('section');
+
+    page.dataset.adminPage = 'settings';
+    page.className = 'admin-page';
+
+    page.innerHTML = `
+      <div style="
+        padding:20px;
+        border-radius:16px;
+        background:#14243b;
+        color:#fff;
+      ">
+        <h2 style="margin-top:0;">⚙️ Sozlamalar</h2>
+
+        <p style="color:#a9bad2;">
+          TOP MARKET boshqaruv sozlamalari
+        </p>
+
+        <div id="settingsContent">
+          <p>Sozlamalar yuklanmoqda...</p>
+        </div>
+      </div>
+    `;
+
+    dashboard.appendChild(page);
+  }
+}
+
+async function unlockSettings() {
+  if (!isAdmin || !currentUser || !currentUser.email) {
+    showToast('Admin sifatida tizimga kiring.');
+    return false;
+  }
+
+  if (settingsUnlocked) {
+    renderSettings();
+    return true;
+  }
+
+  const password = prompt(
+    'Sozlamalarni ochish uchun admin Firebase parolini kiriting:',
+  );
+
+  if (password === null || !password) {
+    showToast('Parol kiritilmadi.');
+    return false;
+  }
+
+  try {
+    const credential = EmailAuthProvider.credential(
+      currentUser.email,
+      password,
+    );
+
+    await reauthenticateWithCredential(currentUser, credential);
+
+    settingsUnlocked = true;
+
+    renderSettings();
+
+    showToast('Sozlamalar ochildi.');
+
+    return true;
+  } catch (error) {
+    console.error(error);
+
+    showToast('Parol noto‘g‘ri yoki qayta tekshirish amalga oshmadi.');
+
+    return false;
+  }
+}
+
+function renderSettings() {
+  const content = $('#settingsContent');
+
+  if (!content) return;
+
+  if (!isAdmin || !settingsUnlocked) {
+    content.innerHTML = `
+      <p>Sozlamalarni ochish uchun parolni tasdiqlang.</p>
+      <button type="button" id="unlockSettingsButton">
+        🔐 Parol bilan ochish
+      </button>
+    `;
+$('#unlockSettingsButton')?.addEventListener('click', async () => {
+  await unlockSettings();
+});
+    return;
+  }
+
+  const closedLoans = loans.filter((loan) => {
+    return (
+      loan.status === 'Qaytarildi' ||
+      getLoanAmounts(loan).remaining <= 0
+    );
+  });
+
+content.innerHTML = `
+  <div class="settings-wrapper">
+
+    <div class="settings-header">
+      <div>
+        <span class="settings-eyebrow">TOP MARKET / ADMIN</span>
+        <h2>⚙️ Sozlamalar</h2>
+        <p>Do‘kon ma’lumotlari va xavfsizlik boshqaruvi</p>
+      </div>
+      <div class="settings-header-icon">⚙️</div>
+    </div>
+
+    <div class="settings-grid">
+
+      <!-- YOPILGAN QARZLAR -->
+      <section class="settings-card">
+        <div class="settings-card-top">
+          <div class="settings-icon purple">📒</div>
+          <span class="settings-tag purple-tag">QARZLAR</span>
+        </div>
+
+        <h3>Yopilgan qarzlar tarixi</h3>
+        <p class="settings-description">
+          To‘liq to‘langan yoki mahsuloti qaytarilgan qarzlar tarixi.
+        </p>
+
+        <div class="settings-stat">
+          <div>
+            <span class="settings-stat-label">Yopilgan qarzlar</span>
+            <strong>${closedLoans.length}</strong>
+          </div>
+          <span class="settings-stat-icon">📊</span>
+        </div>
+
+        <button
+          type="button"
+          id="clearClosedLoansButton"
+          class="settings-button danger-button"
+          ${closedLoans.length ? '' : 'disabled'}
+        >
+          <span>🗑</span>
+          Qarzlar tarixini tozalash
+        </button>
+      </section>
+
+      <!-- BUYURTMALAR -->
+      <section class="settings-card">
+        <div class="settings-card-top">
+          <div class="settings-icon blue">🛒</div>
+          <span class="settings-tag blue-tag">BUYURTMALAR</span>
+        </div>
+
+        <h3>Buyurtmalar tarixi</h3>
+        <p class="settings-description">
+          Tasdiqlangan va bekor qilingan buyurtmalarni boshqarish.
+        </p>
+
+        <div class="settings-stat">
+          <div>
+            <span class="settings-stat-label">Yakunlangan buyurtmalar</span>
+            <strong>
+              ${orders.filter(order =>
+                ['tasdiqlandi', 'bekor qilindi'].includes(
+                  String(order.status || '').trim().toLowerCase()
+                )
+              ).length}
+            </strong>
+          </div>
+          <span class="settings-stat-icon">📦</span>
+        </div>
+
+        <div class="settings-info">
+          <span>ℹ️</span>
+          Yangi va Jarayonda buyurtmalar saqlanib qoladi.
+        </div>
+
+        <button
+          type="button"
+          id="clearCompletedOrdersBtn"
+          class="settings-button danger-button"
+        >
+          <span>🗑</span>
+          Buyurtmalar tarixini tozalash
+        </button>
+      </section>
+
+      <!-- XAVFSIZLIK -->
+      <section class="settings-card security-card">
+        <div class="settings-card-top">
+          <div class="settings-icon green">🔐</div>
+          <span class="settings-tag green-tag">HIMOYA</span>
+        </div>
+
+        <h3>Xavfsizlik</h3>
+        <p class="settings-description">
+          Admin sozlamalarini ruxsatsiz foydalanishdan himoyalash.
+        </p>
+
+        <div class="security-status">
+          <span class="security-status-dot"></span>
+          <span>Sozlamalar ochiq</span>
+        </div>
+
+        <button
+          type="button"
+          id="lockSettingsButton"
+          class="settings-button lock-button"
+        >
+          <span>🔒</span>
+          Sozlamalarni qulflash
+        </button>
+      </section>
+
+    </div>
+
+    <div class="settings-footer">
+      <span>🛡️</span>
+      <p>TOP MARKET Admin Panel — Xavfsiz boshqaruv tizimi</p>
+    </div>
+
+  </div>
+`;
+
+
+$('#clearClosedLoansButton')?.addEventListener(
+  'click',
+  clearClosedLoanHistory
+);
+
+$('#clearCompletedOrdersBtn')?.addEventListener(
+  'click',
+  clearCompletedOrdersHistory
+);
+
+$('#lockSettingsButton')?.addEventListener('click', () => {
+  settingsUnlocked = false;
+  renderSettings();
+  showToast('Sozlamalar qulflandi.');
+});
+}
+
+async function clearClosedLoanHistory() {
+  if (!isAdmin || !currentUser || !settingsUnlocked) {
+    showToast('Sozlamalarga ruxsat yo‘q.');
+    return;
+  }
+
+  // Faqat yopilgan qarzlar tanlanadi.
+  const closedLoans = loans.filter((loan) => {
+    return (
+      loan.status === 'Qaytarildi' ||
+      getLoanAmounts(loan).remaining <= 0
+    );
+  });
+
+  if (!closedLoans.length) {
+    showToast('Tozalanadigan yopilgan qarzlar yo‘q.');
+    return;
+  }
+
+  const confirmed = confirm(
+    `${closedLoans.length} ta yopilgan qarz tarixi o‘chirilsinmi?\n\n` +
+    'Ochiq qarzlar va mahsulotlar ombori o‘zgarmaydi. Bu amalni ortga qaytarib bo‘lmaydi.',
+  );
+
+  if (!confirmed) return;
+
+  const button = $('#clearClosedLoansButton');
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Tozalanmoqda...';
+  }
+
+  try {
+    // Firestore batch limiti 500 ta yozuv.
+    // 450 tadan bo‘lib o‘chiramiz.
+    for (let i = 0; i < closedLoans.length; i += 450) {
+      const chunk = closedLoans.slice(i, i + 450);
+
+      const batch = writeBatch(db);
+
+      chunk.forEach((loan) => {
+        batch.delete(doc(db, 'loans', loan.id));
+      });
+
+      await batch.commit();
+    }
+
+    showToast(`${closedLoans.length} ta yopilgan qarz tarixi tozalandi.`);
+
+    // Listener yangilanishini kutmasdan interfeysni yangilash.
+    loans = loans.filter((loan) => {
+      return !closedLoans.some((closed) => closed.id === loan.id);
+    });
+
+    renderLoans();
+    renderSettings();
+    updateHomeDashboard();
+
+  } catch (error) {
+    console.error(error);
+    showError(error, 'Qarzlar tarixini tozalab bo‘lmadi.');
+  } finally {
+    if ($('#clearClosedLoansButton')) {
+      $('#clearClosedLoansButton').disabled = false;
+    }
+  }
+}async function clearCompletedOrdersHistory() {
+  if (!isAdmin || !currentUser || !settingsUnlocked) {
+    showToast('Sozlamalarga ruxsat yo‘q.');
+    return;
+  }
+
+  // Faqat yakunlangan buyurtmalar
+  const completedOrders = orders.filter((order) => {
+    const status = String(order.status || '').trim().toLowerCase();
+
+    return ['tasdiqlandi', 'bekor qilindi'].includes(status);
+  });
+
+  if (!completedOrders.length) {
+    showToast('Yakunlangan buyurtmalar mavjud emas.');
+    return;
+  }
+
+  const confirmed = confirm(
+    `${completedOrders.length} ta yakunlangan buyurtma o‘chirilsinmi?\n\n` +
+    'Tasdiqlangan va bekor qilingan buyurtmalar o‘chadi.\n' +
+    'Yangi va Jarayonda buyurtmalar saqlanadi.\n\n' +
+    'Bu amalni ortga qaytarib bo‘lmaydi!'
+  );
+
+  if (!confirmed) return;
+
+  const button = $('#clearCompletedOrdersBtn');
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Tozalanmoqda...';
+  }
+
+  try {
+    for (let i = 0; i < completedOrders.length; i += 450) {
+      const batch = writeBatch(db);
+      const chunk = completedOrders.slice(i, i + 450);
+
+      chunk.forEach((order) => {
+        batch.delete(doc(db, 'orders', order.id));
+      });
+
+      await batch.commit();
+    }
+
+    const deletedIds = new Set(completedOrders.map(order => order.id));
+
+    orders = orders.filter(order => !deletedIds.has(order.id));
+
+    renderAdmin();
+    renderSettings();
+    updateHomeDashboard();
+
+    showToast(`${completedOrders.length} ta buyurtma tarixi tozalandi!`);
+
+  } catch (error) {
+    console.error(error);
+    showError(error, 'Buyurtmalar tarixini tozalab bo‘lmadi.');
+  } finally {
+    const currentButton = $('#clearCompletedOrdersBtn');
+
+    if (currentButton) {
+      currentButton.disabled = false;
+      currentButton.textContent = '🗑 Buyurtmalar tarixini tozalash';
+    }
+  }
+}
 // INVENTORY / ADMIN UI
 // ================================================
 
@@ -637,96 +1065,50 @@ $('#checkoutForm').addEventListener('submit', async (event) => {
   button.disabled = true;
   button.textContent = 'Yuborilmoqda...';
 
-  try {
-    const orderRef = doc(orderCollection);
+ 
+try {
+  const orderRef = doc(orderCollection);
 
-    await runTransaction(db, async (transaction) => {
-      // Avval barcha mahsulot qoldig‘ini tekshiramiz.
-      const productSnapshots = [];
+  // Faqat buyurtmani saqlaymiz, ombor soniga tegmaymiz.
+  await setDoc(orderRef, orderData);
 
-      for (const item of items) {
-        const productRef = doc(db, 'products', item.id);
+  latestOrderText = [
+    'TOP MARKET — BUYURTMA',
+    'Buyurtma raqami: ' + orderRef.id,
+    'Ism: ' + name,
+    'Telefon: ' + phone,
+    '',
+    ...items.map(
+      (item) =>
+        `${item.name} — ${item.quantity} dona — ${formatPrice(item.price * item.quantity)}`
+    ),
+    '',
+    'Jami: ' + formatPrice(total),
+    'Izoh: ' + (note || 'Yo‘q'),
+  ].join('\n');
 
-        const productSnapshot = await transaction.get(productRef);
+  cart = [];
+  saveCart();
+  renderCart();
 
-        if (!productSnapshot.exists()) {
-          throw new Error(`"${item.name}" mahsuloti topilmadi.`);
-        }
+  form.reset();
+  closeModal('checkoutModal');
 
-        const currentStock = getStock(productSnapshot.data());
+  $('#orderResultText').textContent =
+    'Buyurtmangiz yuborildi. Admin tasdiqlashini kuting.';
 
-        if (currentStock < item.quantity) {
-          throw new Error(
-            `"${item.name}" uchun faqat ${currentStock} dona qoldi.`,
-          );
-        }
+  $('#orderSummary').value = latestOrderText;
 
-        productSnapshots.push({
-          productRef,
-          currentStock,
-          quantity: item.quantity,
-        });
-      }
+  openModal('resultModal');
 
-      // Qoldiqni kamaytiramiz.
-      productSnapshots.forEach(({ productRef, currentStock, quantity }) => {
-        transaction.update(productRef, {
-          stock: currentStock - quantity,
-          updatedAt: serverTimestamp(),
-        });
-      });
+} catch (error) {
+  console.error(error);
+  showToast(error.message || 'Buyurtmani yuborib bo‘lmadi.');
+} finally {
+  button.disabled = false;
+  button.textContent = 'Buyurtmani yuborish →';
+}
 
-      // Buyurtmani yozamiz.
-      transaction.set(orderRef, orderData);
-    });
-
-    latestOrderText = [
-      'TOP MARKET — BUYURTMA',
-
-      'Buyurtma raqami: ' + orderRef.id,
-
-      'Ism: ' + name,
-
-      'Telefon: ' + phone,
-
-      '',
-
-      ...items.map(
-        (item) =>
-          `${item.name} — ${item.quantity} dona — ${formatPrice(item.price * item.quantity)}`,
-      ),
-
-      '',
-
-      'Jami: ' + formatPrice(total),
-
-      'Izoh: ' + (note || 'Yo‘q'),
-    ].join('\n');
-
-    cart = [];
-
-    saveCart();
-    renderCart();
-
-    form.reset();
-
-    closeModal('checkoutModal');
-
-    $('#orderResultText').textContent =
-      'Buyurtmangiz bazaga muvaffaqiyatli yuborildi.';
-
-    $('#orderSummary').value = latestOrderText;
-
-    openModal('resultModal');
-  } catch (error) {
-    console.error(error);
-
-    showToast(error.message || 'Buyurtmani yuborib bo‘lmadi.');
-  } finally {
-    button.disabled = false;
-
-    button.textContent = 'Buyurtmani yuborish →';
-  }
 });
 
 // ================================================
@@ -881,7 +1263,7 @@ onAuthStateChanged(auth, (user) => {
       unsubscribeLoans();
       unsubscribeLoans = null;
     }
-
+settingsUnlocked = false;
     orders = [];
     loans = [];
   }
@@ -1907,6 +2289,124 @@ function startOrdersListener() {
 }
 
 // ================================================
+// ADMIN — ORDER STATUS ACTIONS
+// ================================================
+
+async function updateOrderStatus(orderId, newStatus) {
+  if (!isAdmin || !currentUser) {
+    showToast('Admin huquqi kerak.');
+    return;
+  }
+
+  if (!['Tasdiqlandi', 'Bekor qilindi'].includes(newStatus)) {
+    return;
+  }
+
+  if (newStatus === 'Bekor qilindi') {
+    if (!confirm('Buyurtmani rad etmoqchimisiz?')) {
+      return;
+    }
+  }
+
+  const orderRef = doc(db, 'orders', orderId);
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const orderSnapshot = await transaction.get(orderRef);
+
+      if (!orderSnapshot.exists()) {
+        throw new Error('Buyurtma topilmadi.');
+      }
+
+      const currentOrder = orderSnapshot.data();
+
+      if ((currentOrder.status || 'Yangi') !== 'Yangi') {
+        throw new Error('Bu buyurtma allaqachon ko‘rib chiqilgan.');
+      }
+
+      // RAD ETISH: faqat status o‘zgaradi, ombor o‘zgarmaydi.
+      if (newStatus === 'Bekor qilindi') {
+        transaction.update(orderRef, {
+          status: 'Bekor qilindi',
+          cancelledAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          processedBy: currentUser.uid,
+        });
+
+        return;
+      }
+
+      // TASDIQLASH: mahsulotlar ombordan kamayadi.
+      const items = Array.isArray(currentOrder.items)
+        ? currentOrder.items
+        : [];
+
+      const quantities = {};
+
+      items.forEach((item) => {
+        if (!item.productId) return;
+
+        quantities[item.productId] =
+          (quantities[item.productId] || 0) +
+          Math.max(0, Math.floor(Number(item.quantity) || 0));
+      });
+
+      const productSnapshots = [];
+
+      // Avval barcha mahsulotlarni o‘qiymiz va qoldiqni tekshiramiz.
+      for (const [productId, quantity] of Object.entries(quantities)) {
+        const productRef = doc(db, 'products', productId);
+        const productSnapshot = await transaction.get(productRef);
+
+        if (!productSnapshot.exists()) {
+          throw new Error('Buyurtmadagi mahsulotlardan biri topilmadi.');
+        }
+
+        const stock = getStock(productSnapshot.data());
+
+        if (stock < quantity) {
+          throw new Error(
+            `"${productSnapshot.data().name || 'Mahsulot'}" uchun faqat ${stock} dona qoldi.`
+          );
+        }
+
+        productSnapshots.push({
+          ref: productRef,
+          stock,
+          quantity,
+        });
+      }
+
+      // Tekshiruvdan keyin omborni kamaytiramiz.
+      productSnapshots.forEach((item) => {
+        transaction.update(item.ref, {
+          stock: item.stock - item.quantity,
+          updatedAt: serverTimestamp(),
+        });
+      });
+
+      // Buyurtmani tasdiqlaymiz.
+      transaction.update(orderRef, {
+        status: 'Tasdiqlandi',
+        confirmedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        processedBy: currentUser.uid,
+      });
+    });
+
+    showToast(
+      newStatus === 'Tasdiqlandi'
+        ? 'Buyurtma tasdiqlandi! Ombor soni kamaytirildi.'
+        : 'Buyurtma rad etildi. Ombor soni o‘zgarmadi.'
+    );
+
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || 'Buyurtma holatini o‘zgartirib bo‘lmadi.');
+  }
+}
+
+// ================================================
 // TOP MARKET — HOME DASHBOARD STATISTICS
 // ================================================
 
@@ -2421,46 +2921,162 @@ function renderAdmin() {
     : '<p class="form-note">Mahsulot topilmadi.</p>';
 
   // BUYURTMALAR
+
+  // BUYURTMALAR
   $('#adminOrderList').innerHTML = orders.length
-    ? orders
-        .map(
-          (order) => `
-        <div class="admin-order">
-          <div>
-            <b>
-              ${escapeHTML(order.name)} ·
-              ${escapeHTML(order.id)}
-            </b>
+    ? orders.map(order => {
+        const status = order.status || 'Yangi';
 
-            <small>
-              ${escapeHTML(order.phone)} ·
-              ${formatPrice(order.total)}
-            </small>
+        const statusColors = {
+          'Yangi': '#d69b25',
+          'Tasdiqlandi': '#16a36a',
+          'Bekor qilindi': '#dc4545'
+        };
 
-            <small>
-              Status: ${escapeHTML(order.status || 'Yangi')}
-            </small>
+        return `
+          <div class="admin-order" style="
+            padding:16px;
+            margin-bottom:14px;
+            border-radius:14px;
+          ">
+            <div style="width:100%;">
 
-            <small>
-              ${(order.items || [])
-                .map(
-                  (item) =>
-                    `${escapeHTML(item.name)} × ${Number(item.quantity) || 1}`,
-                )
-                .join(', ')}
-            </small>
+              <b>
+                ${escapeHTML(order.name || 'Mijoz')}
+              </b>
+
+              <small>
+                Buyurtma ID: ${escapeHTML(order.id)}
+              </small>
+
+              <small>
+                Telefon: ${escapeHTML(order.phone || '')}
+              </small>
+
+              <small>
+                Jami: ${formatPrice(order.total)}
+              </small>
+
+              <small style="
+                display:inline-block;
+                margin:8px 0;
+                color:${statusColors[status] || '#999'};
+                font-weight:800;
+              ">
+                ● ${escapeHTML(status)}
+              </small>
+
+              <div style="
+                margin:8px 0;
+                color:inherit;
+                font-size:13px;
+              ">
+                ${(order.items || []).map(item => `
+                  <div style="margin:5px 0;">
+                    ${escapeHTML(item.name)}
+                    × ${Number(item.quantity) || 1}
+                    — ${formatPrice(
+                      Number(item.price) * Number(item.quantity)
+                    )}
+                  </div>
+                `).join('')}
+              </div>
+
+              ${
+                order.note
+                  ? `<small>Izoh: ${escapeHTML(order.note)}</small>`
+                  : ''
+              }
+
+              ${
+                status === 'Yangi'
+                  ? `
+                    <div style="
+                      display:flex;
+                      flex-wrap:wrap;
+                      gap:9px;
+                      margin-top:14px;
+                    ">
+
+                      <button
+                        type="button"
+                        class="edit-btn"
+                        data-confirm-order="${escapeHTML(order.id)}"
+                        style="
+                          background:#16a36a;
+                          color:white;
+                          border:0;
+                          padding:10px 15px;
+                          border-radius:9px;
+                          font-weight:700;
+                        "
+                      >
+                        ✓ Tasdiqlash
+                      </button>
+
+                      <button
+                        type="button"
+                        class="delete-btn"
+                        data-reject-order="${escapeHTML(order.id)}"
+                        style="
+                          background:#dc4545;
+                          color:white;
+                          border:0;
+                          padding:10px 15px;
+                          border-radius:9px;
+                          font-weight:700;
+                        "
+                      >
+                        ✕ Rad etish
+                      </button>
+
+                    </div>
+                  `
+                  : ''
+              }
+
+            </div>
           </div>
-        </div>
-      `,
-        )
-        .join('')
+        `;
+      }).join('')
     : '<p class="form-note">Hozircha buyurtmalar yo‘q.</p>';
+
 
   renderLoanProducts();
   renderLoans();
   updateHomeDashboard();
 }
 $('#adminProductSearch')?.addEventListener('input', renderAdmin);
+
+// ================================================
+// ADMIN — ORDER BUTTON EVENTS
+// ================================================
+
+$('#adminOrderList')?.addEventListener('click', async event => {
+
+  const confirmButton = event.target.closest('[data-confirm-order]');
+  const rejectButton = event.target.closest('[data-reject-order]');
+
+  if (confirmButton) {
+    confirmButton.disabled = true;
+
+    await updateOrderStatus(
+      confirmButton.dataset.confirmOrder,
+      'Tasdiqlandi'
+    );
+  }
+
+  if (rejectButton) {
+    rejectButton.disabled = true;
+
+    await updateOrderStatus(
+      rejectButton.dataset.rejectOrder,
+      'Bekor qilindi'
+    );
+  }
+
+});
+
 // ================================================
 // INITIALIZE
 // ================================================
