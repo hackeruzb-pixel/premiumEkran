@@ -740,7 +740,7 @@ function startProductsListener() {
         id: item.id,
         ...item.data(),
       }));
-
+renderProductNameSuggestions();
       renderProducts();
 
       if (isAdmin) {
@@ -1268,6 +1268,155 @@ settingsUnlocked = false;
     loans = [];
   }
 });
+
+// ================================================
+// MAHSULOT NOMI — AVTOMATIK TAKLIFLAR
+// ================================================
+
+function ensureProductNameAutocomplete() {
+  const nameInput = $('#productName');
+
+  if (!nameInput || $('#productNameSuggestions')) return;
+
+  const datalist = document.createElement('datalist');
+  datalist.id = 'productNameSuggestions';
+
+  nameInput.setAttribute('list', 'productNameSuggestions');
+  nameInput.setAttribute(
+    'placeholder',
+    'Mahsulot nomini yozing...'
+  );
+
+  nameInput.insertAdjacentElement('afterend', datalist);
+
+  const hint = document.createElement('small');
+  hint.id = 'productNameHint';
+  hint.style.cssText = `
+    display:block;
+    margin-top:7px;
+    color:#64748b;
+    font-size:12px;
+  `;
+
+  hint.textContent =
+    'Yozishni boshlang — mavjud mahsulotlar taklif qilinadi.';
+
+  datalist.insertAdjacentElement('afterend', hint);
+
+  nameInput.addEventListener('input', renderProductNameSuggestions);
+  nameInput.addEventListener('change', checkExistingProductName);
+}
+
+function renderProductNameSuggestions() {
+  const input = $('#productName');
+  const datalist = $('#productNameSuggestions');
+
+  if (!input || !datalist) return;
+
+  const search = input.value.trim().toLowerCase();
+
+  datalist.innerHTML = '';
+
+  if (search.length < 1) return;
+
+  const matches = products
+    .filter(product =>
+      String(product.name || '').toLowerCase().includes(search)
+    )
+    .slice(0, 15);
+
+  datalist.innerHTML = matches.map(product => {
+    const option = document.createElement('option');
+
+    option.value = product.name;
+
+    option.label =
+      `${product.category || 'Boshqa'} · ` +
+      `${getStock(product)} dona · ${formatPrice(product.price)}`;
+
+    return option.outerHTML;
+  }).join('');
+}
+
+function checkExistingProductName() {
+  const input = $('#productName');
+  const hint = $('#productNameHint');
+
+  if (!input || !hint) return;
+
+  const name = input.value.trim().toLowerCase();
+
+  const existing = products.find(product =>
+    String(product.name || '').trim().toLowerCase() === name
+  );
+
+  if (existing && !$('#editProductId')?.value) {
+    hint.textContent =
+      `⚠️ Bu mahsulot bazada mavjud: ${existing.category || 'Boshqa'} · ` +
+      `${getStock(existing)} dona · ${formatPrice(existing.price)}`;
+
+    hint.style.color = '#d97706';
+  } else {
+    hint.textContent =
+      'Yozishni boshlang — mavjud mahsulotlar taklif qilinadi.';
+
+    hint.style.color = '#64748b';
+  }
+}
+
+// Sahifa ochilganda qidiruvni tayyorlash
+ensureProductNameAutocomplete();
+// ================================================
+// EXISTING PRODUCT — AUTO LOAD FOR EDIT
+// ================================================
+
+function autoLoadExistingProduct() {
+  const input = $('#productName');
+  if (!input) return;
+
+  const typedName = input.value.trim().toLocaleLowerCase();
+
+  if (!typedName) return;
+
+  const product = products.find(
+    (p) => (p.name || '').trim().toLocaleLowerCase() === typedName
+  );
+
+  if (!product) return;
+
+  // Mavjud mahsulot ID sini belgilaymiz
+  $('#editProductId').value = product.id;
+
+  // Ma'lumotlarni avtomatik yuklaymiz
+  $('#productName').value = product.name || '';
+  $('#productCategory').value = product.category || 'Boshqa';
+  $('#productPrice').value = product.price || 0;
+  $('#productDescription').value = product.description || '';
+
+  if ($('#productStock')) {
+    $('#productStock').value = getStock(product);
+  }
+
+  if ($('#productImage')) {
+    $('#productImage').value =
+      product.image === DEFAULT_IMAGE ? '' : product.image || '';
+  }
+
+  // Tahrirlash rejimiga o'tkazamiz
+  $('#productFormTitle').textContent = 'Mavjud mahsulotni tahrirlash';
+  $('#productSubmit').textContent = 'O‘zgarishlarni saqlash';
+  $('#cancelEdit').classList.remove('hidden');
+
+  updateStockValuePreview();
+
+  showToast(`"${product.name}" mahsuloti yuklandi!`);
+}
+
+// Mahsulot tanlanganda avtomatik yuklash
+$('#productName')?.addEventListener(
+  'change',
+  autoLoadExistingProduct
+);
 // ================================================
 // ADMIN — PRODUCTS
 // ================================================
@@ -1404,9 +1553,6 @@ $('#productForm').addEventListener('submit', async (event) => {
 // ================================================
 // ADMIN PRODUCT LIST — EDIT / DELETE
 // ================================================
-// ================================================
-// ADMIN PRODUCT LIST — EDIT / DELETE
-// ================================================
 
 $('#adminProductList').addEventListener('click', async (event) => {
   if (!isAdmin) return;
@@ -1482,32 +1628,77 @@ $('#adminProductList').addEventListener('click', async (event) => {
   }
 });
 // ================================================
-// LOANS — PRODUCT SELECT
+// LOANS — PRODUCT SEARCH + SELECT
 // ================================================
-// ================================================
-// LOANS — PRODUCT SELECT
-// ================================================
+
+function ensureLoanProductSearchUI() {
+  const select = $('#loanProduct');
+
+  if (!select || $('#loanProductSearch')) return;
+
+  const search = document.createElement('input');
+
+  search.id = 'loanProductSearch';
+  search.type = 'search';
+  search.placeholder = '🔍 Mahsulot nomini yozib qidiring...';
+
+  search.style.cssText = `
+    width:100%;
+    box-sizing:border-box;
+    padding:13px 15px;
+    margin-bottom:10px;
+    border:1px solid #d5dce8;
+    border-radius:10px;
+    outline:none;
+    font-size:14px;
+    background:#fff;
+    color:#172033;
+  `;
+
+  select.parentNode.insertBefore(search, select);
+
+  search.addEventListener('input', renderLoanProducts);
+}
 
 function renderLoanProducts() {
   const select = $('#loanProduct');
+
   if (!select) return;
+
+  ensureLoanProductSearchUI();
+
+  const searchText = (
+    $('#loanProductSearch')?.value || ''
+  ).trim().toLowerCase();
 
   const selected = select.value;
 
-  const available = products.filter((product) => getStock(product) > 0);
+  const available = products.filter((product) => {
+    if (getStock(product) <= 0) return false;
+
+    const searchable = [
+      product.name,
+      product.category,
+      product.description
+    ].join(' ').toLowerCase();
+
+    return searchable.includes(searchText);
+  });
 
   select.innerHTML = `
-    <option value="">Mahsulotni tanlang</option>
-    ${available
-      .map(
-        (product) => `
+    <option value="">
+      ${available.length
+        ? 'Mahsulotni tanlang'
+        : 'Mos mahsulot topilmadi'}
+    </option>
+
+    ${available.map((product) => `
       <option value="${escapeHTML(product.id)}">
         ${escapeHTML(product.name)}
         — ${getStock(product)} dona
+        — ${formatPrice(product.price)}
       </option>
-    `,
-      )
-      .join('')}
+    `).join('')}
   `;
 
   if (available.some((p) => p.id === selected)) {
@@ -1516,6 +1707,9 @@ function renderLoanProducts() {
 
   updateLoanAgreedPriceDefault();
 }
+
+// Sahifa yuklanganda qidiruvni yaratish
+ensureLoanProductSearchUI();
 
 // ================================================
 // LOANS — AGREED PRICE FIELD
