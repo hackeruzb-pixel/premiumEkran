@@ -1983,6 +1983,207 @@ function renderLoanProducts() {
     }
   });
 
+// ================================================
+// TOP MARKET — MIJOZ ISMI AUTOCOMPLETE
+// ================================================
+
+function setupLoanCustomerAutocomplete() {
+  const nameInput = document.getElementById('loanCustomerName');
+  const phoneInput = document.getElementById('loanCustomerPhone');
+
+  if (!nameInput || !phoneInput) {
+    console.warn('Autocomplete: mijoz inputlari topilmadi.');
+    return;
+  }
+
+  // Takroran ishga tushmasin
+  if (nameInput.dataset.autocompleteReady === 'true') return;
+  nameInput.dataset.autocompleteReady = 'true';
+
+  // Input uchun alohida wrapper
+  const wrapper = document.createElement('div');
+  wrapper.className = 'loan-customer-autocomplete-wrap';
+
+  nameInput.parentNode.insertBefore(wrapper, nameInput);
+  wrapper.appendChild(nameInput);
+
+  const dropdown = document.createElement('div');
+  dropdown.id = 'loanCustomerSuggestions';
+  dropdown.className = 'loan-customer-suggestions';
+  wrapper.appendChild(dropdown);
+
+  // Dizayn
+  if (!document.getElementById('loanCustomerAutocompleteCSS')) {
+    const style = document.createElement('style');
+    style.id = 'loanCustomerAutocompleteCSS';
+
+    style.textContent = `
+      .loan-customer-autocomplete-wrap {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+      }
+
+      #loanCustomerName {
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .loan-customer-suggestions {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        z-index: 999999;
+        max-height: 230px;
+        overflow-y: auto;
+        background: #111827;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      }
+
+      .loan-customer-option {
+        display: block;
+        width: 100%;
+        padding: 12px 14px;
+        border: 0;
+        border-bottom: 1px solid #293548;
+        background: transparent;
+        color: white;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .loan-customer-option:hover {
+        background: #263449;
+      }
+
+      .loan-customer-option strong {
+        display: block;
+        font-size: 14px;
+        color: #fff;
+      }
+
+      .loan-customer-option small {
+        display: block;
+        margin-top: 4px;
+        color: #94a3b8;
+        font-size: 12px;
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  function normalize(value) {
+    return String(value || '')
+      .trim()
+      .toLocaleLowerCase()
+      .replace(/\s+/g, ' ');
+  }
+
+  function hideSuggestions() {
+    dropdown.style.display = 'none';
+    dropdown.innerHTML = '';
+  }
+
+  // Oldingi qarzlardan mijozlarni yig‘ish
+  function getCustomers() {
+    const customerMap = new Map();
+
+    (Array.isArray(loans) ? loans : []).forEach(loan => {
+      const name = String(loan.customerName || '').trim();
+      const phone = String(loan.customerPhone || '').trim();
+
+      if (!name) return;
+
+      const phoneKey = phone.replace(/\D/g, '');
+      const key = phoneKey
+        ? 'phone_' + phoneKey
+        : 'name_' + normalize(name);
+
+      if (!customerMap.has(key)) {
+        customerMap.set(key, { name, phone });
+      } else {
+        const existing = customerMap.get(key);
+        if (!existing.phone && phone) existing.phone = phone;
+      }
+    });
+
+    return [...customerMap.values()];
+  }
+
+  function renderSuggestions() {
+    const search = normalize(nameInput.value);
+
+    hideSuggestions();
+
+    if (!search) return;
+
+    const matched = getCustomers()
+      .filter(customer =>
+        normalize(customer.name).includes(search)
+      )
+      .slice(0, 8);
+
+    if (!matched.length) return;
+
+    matched.forEach(customer => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'loan-customer-option';
+
+      const customerName = document.createElement('strong');
+      customerName.textContent = customer.name;
+
+      const customerPhone = document.createElement('small');
+      customerPhone.textContent =
+        customer.phone || 'Telefon raqami kiritilmagan';
+
+      item.append(customerName, customerPhone);
+
+      // Sichqoncha va sensorli ekranda tanlash
+      item.addEventListener('pointerdown', event => {
+        event.preventDefault();
+
+        nameInput.value = customer.name;
+        phoneInput.value = customer.phone;
+
+        hideSuggestions();
+
+        if (!customer.phone) {
+          phoneInput.focus();
+        }
+      });
+
+      dropdown.appendChild(item);
+    });
+
+    dropdown.style.display = 'block';
+  }
+
+  nameInput.addEventListener('input', renderSuggestions);
+  nameInput.addEventListener('focus', renderSuggestions);
+
+  document.addEventListener('pointerdown', event => {
+    if (!wrapper.contains(event.target)) {
+      hideSuggestions();
+    }
+  });
+
+  nameInput.form?.addEventListener('reset', hideSuggestions);
+
+  // Firestore ro‘yxati yangilanganda takliflarni yangilash
+  window.refreshLoanCustomerSuggestions = renderSuggestions;
+
+  console.log('Mijoz autocomplete ishga tushdi.');
+}
+
+// Ishga tushirish
+setupLoanCustomerAutocomplete();
+
   // ================================================
   // LOANS — LISTENER
   // ================================================
@@ -2004,12 +2205,15 @@ function startLoansListener() {
     q,
     (snapshot) => {
       loans = snapshot.docs.map((item) => ({
-        id: item.id,
-        ...item.data(),
-      }));
+  id: item.id,
+  ...item.data(),
+}));
 
-      renderLoans();
-      updateHomeDashboard();
+renderLoans();
+updateHomeDashboard();
+
+// Mijozlar takliflarini yangilash
+window.refreshLoanCustomerSuggestions?.();
     },
     (error) => {
       console.error('Loans listener error:', error);
@@ -4450,3 +4654,101 @@ startProductsListener();
 loadCart();
 renderCart();
 updateStockValuePreview();
+
+/* ================================================
+   TOP MARKET — TELEFON KONTAKTLARIDEK QARZLAR
+================================================ */
+
+// Dizayn
+if (!document.getElementById('loanContactViewStyle')) {
+  const style = document.createElement('style');
+  style.id = 'loanContactViewStyle';
+
+  style.textContent = `
+    .loan-customer-card {
+      overflow: hidden;
+      margin-bottom: 9px;
+      border-radius: 14px;
+    }
+
+    .loan-customer-header {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px;
+      transition: background .2s;
+      user-select: none;
+    }
+
+    .loan-customer-header:hover {
+      background: rgba(255,255,255,.06);
+    }
+
+    .loan-customer-header::after {
+      content: '›';
+      font-size: 27px;
+      color: #94a3b8;
+      transition: transform .2s;
+    }
+
+    .loan-customer-card.is-expanded
+    .loan-customer-header::after {
+      transform: rotate(90deg);
+    }
+
+    /* Dastlab qarz ma'lumotlari yashirin */
+    .loan-customer-card:not(.is-expanded)
+    .loan-customer-stats,
+    .loan-customer-card:not(.is-expanded)
+    .loan-items-heading,
+    .loan-customer-card:not(.is-expanded)
+    .loan-item-card {
+      display: none !important;
+    }
+
+    .loan-customer-card.is-expanded
+    .loan-customer-stats {
+      display: grid;
+    }
+
+    .loan-customer-card.is-expanded
+    .loan-items-heading {
+      display: flex;
+    }
+
+    .loan-customer-card.is-expanded
+    .loan-item-card {
+      display: block;
+    }
+
+    .loan-customer-card.is-expanded
+    .loan-customer-header {
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+// Mijoz ustiga bosilganda ochish/yopish
+if (!window.loanContactClickReady) {
+  window.loanContactClickReady = true;
+
+  document.getElementById('adminLoanList')
+    ?.addEventListener('click', function(event) {
+
+      const header = event.target.closest(
+        '.loan-customer-header'
+      );
+
+      if (!header) return;
+
+      const card = header.closest('.loan-customer-card');
+
+      if (!card) return;
+
+      card.classList.toggle('is-expanded');
+    });
+}
