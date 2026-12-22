@@ -3553,20 +3553,29 @@ $('#adminLoanList')?.addEventListener('click', async (event) => {
           <small>Bekor qilingan buyurtmalar</small>
         </div>
 
-        <div class="home-stat-card orange">
-          <span>📉 Kam qolgan mahsulotlar</span>
-          <b id="homeLowStock">0</b>
-          <small>1–3 dona qolgan</small>
-        </div>
+        <div class="home-stat-card orange"
+     id="homeLowStockCard"
+     role="button"
+     tabindex="0"
+     style="cursor:pointer">
+  <span>📉 Kam qolgan mahsulotlar</span>
+  <b id="homeLowStock">0</b>
+  <small>1–3 dona qolgan · Ko‘rish →</small>
+</div>
 
-        <div class="home-stat-card red">
-          <span>🚫 Tugagan mahsulotlar</span>
-          <b id="homeOutStock">0</b>
-          <small>Omborda mavjud emas</small>
-        </div>
-      </div>
+<div class="home-stat-card red"
+     id="homeOutStockCard"
+     role="button"
+     tabindex="0"
+     style="cursor:pointer">
+  <span>🚫 Tugagan mahsulotlar</span>
+  <b id="homeOutStock">0</b>
+  <small>Omborda mavjud emas · Ko‘rish →</small>
+</div>
 
-      <div class="home-section-title">MOLIYAVIY HOLAT</div>
+</div> <!-- home-stat-grid yopildi -->
+
+<div class="home-section-title">MOLIYAVIY HOLAT</div>
 
       <div class="home-stat-grid home-finance-grid">
         <div class="home-stat-card green">
@@ -4406,7 +4415,126 @@ $('#adminLoanList')?.addEventListener('click', async (event) => {
     );
   }
 
+// ================================================
+// OMBOR — KAM QOLGAN VA TUGAGAN MAHSULOTLAR
+// ================================================
 
+function showStockProducts(type) {
+  const filtered = products.filter(product => {
+    const stock = Number(getStock(product)) || 0;
+
+    if (type === 'low') return stock > 0 && stock <= 3;
+    if (type === 'out') return stock <= 0;
+
+    return false;
+  });
+
+  const title = type === 'low'
+    ? '📉 Kam qolgan mahsulotlar'
+    : '🚫 Tugagan mahsulotlar';
+
+  const content = filtered.length
+    ? filtered.map(product => `
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:12px;
+          padding:13px;
+          margin-bottom:9px;
+          border-radius:12px;
+          background:rgba(255,255,255,.05);
+        ">
+          <div>
+            <b>${escapeHTML(product.name || 'Mahsulot')}</b>
+            <small style="display:block;color:#9fb1ca;margin-top:5px">
+              ${escapeHTML(product.category || 'Boshqa')}
+            </small>
+          </div>
+          <b style="color:${type === 'low' ? '#fbbf24' : '#f87171'}">
+            ${Number(getStock(product)) || 0} dona
+          </b>
+        </div>
+      `).join('')
+    : '<p>Bu ro‘yxatda mahsulot yo‘q.</p>';
+
+  const old = document.getElementById('stockProductsModal');
+  if (old) old.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'stockProductsModal';
+
+  modal.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:rgba(0,0,0,.8);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+  `;
+
+  modal.innerHTML = `
+    <div style="
+      width:100%;
+      max-width:550px;
+      max-height:85vh;
+      overflow:auto;
+      padding:20px;
+      border-radius:18px;
+      background:#14243b;
+      color:white;
+    ">
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:18px;
+      ">
+        <h3>${title} (${filtered.length})</h3>
+        <button id="closeStockModal"
+          style="padding:8px 13px;border:0;border-radius:8px">
+          ✕
+        </button>
+      </div>
+      ${content}
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  modal.querySelector('#closeStockModal').onclick = () => modal.remove();
+
+  modal.addEventListener('click', event => {
+    if (event.target === modal) modal.remove();
+  });
+}
+
+// Kartalarni bosish
+document.addEventListener('click', event => {
+  if (event.target.closest('#homeLowStockCard')) {
+    showStockProducts('low');
+  }
+
+  if (event.target.closest('#homeOutStockCard')) {
+    showStockProducts('out');
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+
+  if (event.target.id === 'homeLowStockCard') {
+    event.preventDefault();
+    showStockProducts('low');
+  }
+
+  if (event.target.id === 'homeOutStockCard') {
+    event.preventDefault();
+    showStockProducts('out');
+  }
+});
   // ================================================
   // ADMIN DASHBOARD — STATISTICS
   // ================================================
